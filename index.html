@@ -1,31 +1,217 @@
-<!DOCTYPE html>
-<!-- A placeholder from the Home Sales template. Replace this file with your site's first page. -->
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Under construction</title>
-  <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
+  <meta name="description" content="Explore college-town home sales with shareable filters, interactive charts, and a sales map.">
+  <title>CampusTown | College-town home sales</title>
   <link rel="icon" href="data:,">
-  <style>
-    :root { color-scheme: light dark; }
-    body {
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 3rem 1rem;
-      font-family: system-ui, sans-serif;
-      line-height: 1.5;
-    }
-    footer { margin-top: 3rem; font-size: 0.875rem; opacity: 0.75; }
-  </style>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/state.js" defer></script>
+  <script src="js/filters.js" defer></script>
+  <script src="js/metrics.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/map.js" defer></script>
+  <script src="js/theme.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>This site is under construction</h1>
-    <p>It will show findings from the College-town home sales dataset.</p>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="CampusTown home">
+      <span class="brand-mark" aria-hidden="true">CT</span>
+      <span>CampusTown <span class="brand-light">/ Home sales</span></span>
+    </a>
+    <div class="header-actions">
+      <span class="header-note">A data explorer for college-town housing</span>
+      <button id="theme-toggle" class="button button-quiet" type="button" aria-pressed="false">
+        <span id="theme-icon" aria-hidden="true">◐</span>
+        <span id="theme-label">Dark mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">College-town housing, in context</p>
+        <h1>What are homes selling for near campus?</h1>
+        <p class="intro-copy">Explore completed home sales across college towns. Compare prices, timing, and campus proximity using the same filters throughout.</p>
+      </div>
+      <div class="intro-aside">
+        <span class="live-dot" aria-hidden="true"></span>
+          <span><strong id="dataset-count">—</strong> recorded sales<br><small><span id="city-count">—</span> cities and towns · Collected March 2026</small></span>
+      </div>
+    </section>
+
+    <section class="filter-panel" aria-labelledby="filters-heading">
+      <div class="section-heading filter-heading">
+        <div>
+          <p class="eyebrow">Explore the data</p>
+          <h2 id="filters-heading">Filters</h2>
+        </div>
+        <div class="filter-actions">
+          <button id="share-link" class="button button-quiet" type="button">Copy share link</button>
+          <button id="clear-filters" class="button button-outline" type="button">Clear filters</button>
+        </div>
+      </div>
+      <div class="filter-grid">
+        <label class="filter-field">
+          <span>University</span>
+          <select id="university-filter">
+            <option value="">All universities</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>City</span>
+          <select id="city-filter">
+            <option value="">All cities</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Sale date from</span>
+          <input id="date-from-filter" type="date">
+        </label>
+        <label class="filter-field">
+          <span>Sale date to</span>
+          <input id="date-to-filter" type="date">
+        </label>
+        <label class="filter-field">
+          <span>Minimum bedrooms</span>
+          <select id="bedrooms-filter">
+            <option value="">Any</option>
+            <option value="1">1+</option>
+            <option value="2">2+</option>
+            <option value="3">3+</option>
+            <option value="4">4+</option>
+            <option value="5">5+</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Maximum distance to campus</span>
+          <span class="input-suffix">
+            <input id="miles-filter" type="number" min="0" step="0.1" placeholder="Any distance">
+            <span aria-hidden="true">mi</span>
+          </span>
+        </label>
+      </div>
+      <fieldset class="feature-filters">
+        <legend>Must include</legend>
+        <label class="check-field"><input id="garage-filter" type="checkbox"><span>Garage</span></label>
+        <label class="check-field"><input id="basement-filter" type="checkbox"><span>Basement</span></label>
+        <label class="check-field"><input id="fireplace-filter" type="checkbox"><span>Fireplace</span></label>
+      </fieldset>
+      <p class="filter-footnote">Feature filters include only homes reported as having that feature. Unreported values are not treated as “no.”</p>
+      <p id="status-message" class="status-message" role="status" aria-live="polite">Loading sales data…</p>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-heading">
+      <div class="section-heading results-heading">
+        <div>
+          <p class="eyebrow">The filtered market</p>
+          <h2 id="results-heading">At a glance</h2>
+        </div>
+        <p id="result-summary" class="result-summary">Loading records…</p>
+      </div>
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Sales matching filters</span>
+          <strong id="sales-count" class="kpi-value">—</strong>
+          <span class="kpi-detail">All matching records</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Median sale price</span>
+          <strong id="median-price" class="kpi-value">—</strong>
+          <span id="price-count" class="kpi-detail">—</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Median days on market</span>
+          <strong id="median-dom" class="kpi-value">—</strong>
+          <span id="dom-count" class="kpi-detail">—</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Median price per sq ft</span>
+          <strong id="median-pps" class="kpi-value">—</strong>
+          <span id="pps-count" class="kpi-detail">—</span>
+        </article>
+      </div>
+      <p class="quality-note"><strong>Price rule:</strong> price summaries and price charts include sales from $1,000 through $5,000,000. Values outside that range remain in the sales count and map, but are excluded from price calculations and shown as flagged sales on the map.</p>
+    </section>
+
+    <section class="visual-section" aria-labelledby="visuals-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Patterns and places</p>
+          <h2 id="visuals-heading">Sales, visualized</h2>
+        </div>
+        <p class="section-aside">Hover over a chart or map mark for sale details.</p>
+      </div>
+      <div class="chart-grid">
+        <article class="visual-card chart-card">
+          <div class="card-heading">
+            <div>
+              <h3>Median sale price by year</h3>
+              <p>Eligible prices only; years are based on sale date.</p>
+            </div>
+          </div>
+          <div id="price-trend-chart" class="chart" role="img" aria-label="Interactive line chart of median sale price by year"></div>
+        </article>
+        <article class="visual-card chart-card">
+          <div class="card-heading">
+            <div>
+              <h3>Sales by university</h3>
+              <p>Counts include all matching sale records.</p>
+            </div>
+          </div>
+          <div id="university-chart" class="chart" role="img" aria-label="Interactive bar chart of sales by university"></div>
+        </article>
+        <article class="visual-card chart-card chart-card-wide">
+          <div class="card-heading">
+            <div>
+              <h3>Price and distance to campus</h3>
+              <p>Each mark is one sale; prices outside the analysis range are excluded.</p>
+            </div>
+          </div>
+          <div id="distance-chart" class="chart chart-tall" role="img" aria-label="Interactive scatter plot of sale price against distance to campus"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="map-section" aria-labelledby="map-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Where homes sold</p>
+          <h2 id="map-heading">Sales around campus</h2>
+        </div>
+        <p class="section-aside">Pan and zoom to explore. Flagged prices remain visible.</p>
+      </div>
+      <article class="visual-card map-card">
+        <div class="map-legend" aria-label="Map legend">
+          <span><i class="legend-dot legend-eligible"></i>Price in analysis range</span>
+          <span><i class="legend-dot legend-flagged"></i>Price outside analysis range</span>
+        </div>
+        <div id="sales-map" class="map" role="img" aria-label="Interactive map of filtered home sales"></div>
+      </article>
+    </section>
+
+    <section class="methodology" aria-labelledby="method-heading">
+      <p class="eyebrow">Read the fine print</p>
+      <h2 id="method-heading">How to read these numbers</h2>
+      <div class="method-grid">
+        <p><strong>One row is one recorded sale.</strong> Rows are keyed by listing ID; repeated street addresses are not deduplicated because they can represent separate units or sales.</p>
+        <p><strong>Days on market</strong> is the number of days from list date to contract date. Sales missing either date, or with a contract date before the list date, are excluded rather than counted as zero.</p>
+        <p><strong>Price per square foot</strong> divides sale price by finished living area. Missing or zero living area is excluded.</p>
+        <p><strong>Source caveat.</strong> Data was collected from public property listings in March 2026 and was not independently verified against county records. Campus distance is straight-line distance.</p>
+      </div>
+      <p class="citation">Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+    </section>
   </main>
-  <footer>
-    <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+
+  <footer class="site-footer">
+    <span>CampusTown Home Sales Explorer</span>
+    <a href="docs/data_description_sheet.md">Read the data description</a>
   </footer>
 </body>
 </html>

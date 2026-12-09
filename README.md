@@ -1,11 +1,11 @@
-# [Your site's title]
+# CampusTown Home Sales Explorer
 
 ## Start here (delete this section before you submit)
 
 This repository is your starting point for the Home Sales case. It already holds the dataset, its description sheet, project instructions for your AI coding agent, and outlines of the README and agent log that the case asks for.
 
 1. **Turn on GitHub Pages.** In this repository, open **Settings**, then **Pages**. Under "Build and deployment," set **Source** to **GitHub Actions**. GitHub may suggest workflows to add. Skip them: this repository already has one, `.github/workflows/pages.yml`.
-2. **Publish for the first time.** Open the **Actions** tab, choose **Publish site to GitHub Pages** in the sidebar, click **Run workflow**, then click **Run workflow** again to confirm. If the tab already shows a failed run from when you created the repository, that's expected: Pages wasn't turned on yet. When the new run shows a green check, your site is at `https://your-username.github.io/your-repo-name/`. It shows a placeholder page until you replace `index.html`.
+2. **Publish the site.** Open the **Actions** tab and choose **Publish site to GitHub Pages**. Run the workflow manually for the first publication, or push to `main`. When the run shows a green check, the site is available at the URL below. The workflow publishes repository files directly; no build step is required.
 
     From then on, every push to the main branch publishes the site within a few minutes. If the live site doesn't show a change, open the **Actions** tab. A red X means the publish failed, and the run's log says why.
 3. **Open the repository in your AI coding agent.** Its project instructions are in `AGENTS.md`. If your agent reads its instructions from a file with a different name, check its documentation and copy `AGENTS.md` to that name. Add to the instructions as you learn what your agent needs.
@@ -15,7 +15,7 @@ This repository is your starting point for the Home Sales case. It already holds
 
 | Path | What it is |
 |---|---|
-| `index.html` | A placeholder page. Replace it with your site. |
+| `index.html` | The interactive home sales dashboard. |
 | `data/college_town_home_sales.csv` | The dataset, version 1.0: 35,442 rows. Your site reads this file. |
 | `data/college_town_home_sales.xlsx`, `.sqlite`, `.duckdb`, `.parquet` | The same data in Excel, SQLite, DuckDB and Parquet formats, with identical values |
 | `docs/data_description_sheet.md` | What every column means, and five problems in the data |
@@ -28,19 +28,19 @@ Don't edit any of the five dataset files. Your site needs only the CSV file. The
 
 ## What this site is for
 
-_Replace this line with your site's question and audience, or a short description of the site._
+An interactive dashboard for exploring completed home sales in 18 U.S. cities and towns. Filter by university, city, sale date, bedrooms, campus distance, and reported features; share a filtered URL; compare price and timing patterns; and explore sale locations on a map.
 
 ## Live site
 
-https://your-username.github.io/your-repo-name/
+https://carrolljimmy784-jpg.github.io/campustown-home-sales-visualized/
 
 ## Data notes
 
-_Replace this line. Say which rows you left out and why, and how each figure on the site is defined. "Five things that will bite you" in the description sheet lists the problems to cover._
+All 35,442 source rows are retained for filtered sale counts and the map. Price summaries and price charts include sales from $1,000 through $5,000,000; other price values remain visible as flagged map points. Days on market is `contract_date - list_date`; sales missing either date or with a contract date before the list date are excluded, not counted as zero. Price per square foot excludes missing or zero living area. Reported-feature filters do not treat missing values as “no.” The source warns that prices, property details, and dates were not independently verified against county records. See `docs/data_description_sheet.md` for the full data notes.
 
 ## Tools we used
 
-_Replace this line with your AI coding agent or agents, and any libraries and other tools you used._
+Plain HTML, CSS, and modular JavaScript; Plotly.js for charts and map; Papa Parse for CSV loading. Both libraries load from public CDNs. GitHub Pages publishes the files as-is.
 
 ## Citation
 
@@ -48,4 +48,4 @@ College-town home sales dataset, version 1.0 (2026). University of Illinois-Delo
 
 ## Who did what
 
-_For teams: replace this line with each member's name and what they did. If you worked alone, delete this section._
+Update this section if you are submitting as a team.
