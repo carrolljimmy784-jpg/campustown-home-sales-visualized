@@ -97,10 +97,19 @@
     return summary;
   }
 
+  function renderQuestionOne() {
+    window.HomeSales.q1.render().catch(function (error) {
+      console.error("Could not render the Q1 result chart.", error);
+      document.getElementById("q1-chart-status").textContent = error.message;
+      document.getElementById("q1-chart-status").classList.add("is-error");
+    });
+  }
+
   async function renderDashboard() {
     const sequence = ++renderSequence;
     const filteredRows = window.HomeSales.filters.apply(sales, currentState);
-    const priceRows = window.HomeSales.metrics.analysisPriceRows(filteredRows);
+    window.HomeSales.data.setFilteredRows(filteredRows);
+    const priceRows = window.HomeSales.data.getValidPriceRows();
     updateSummary(filteredRows);
     try {
       await Promise.all([
@@ -172,10 +181,16 @@
 
   async function start() {
     window.HomeSales.theme.initialize(function () {
-      if (sales.length) renderDashboard();
+      if (sales.length) {
+        renderQuestionOne();
+        renderDashboard();
+      }
     });
+
     try {
-      sales = await window.HomeSales.data.load();
+      await window.HomeSales.data.load();
+      sales = window.HomeSales.data.getAllRows();
+      renderQuestionOne();
       initializeFilters();
       setStatus("", false);
       await renderDashboard();

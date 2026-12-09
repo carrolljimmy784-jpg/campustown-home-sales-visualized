@@ -4,6 +4,7 @@
   function render(rows) {
     if (!window.Plotly) return Promise.reject(new Error("Plotly did not load. Check the connection to the chart library and reload."));
 
+    const validPriceIds = new Set(window.HomeSales.data.getValidPriceRows(rows).map(function (row) { return row.listingId; }));
     const inRange = [];
     const flagged = [];
     rows.forEach(function (row) {
@@ -17,7 +18,7 @@
         date: row.saleDate || "Date not reported",
         address: row.address || "Address not reported"
       };
-      if (row.salePrice !== null && row.salePrice >= 1000 && row.salePrice <= 5000000) inRange.push(point);
+      if (validPriceIds.has(row.listingId)) inRange.push(point);
       else flagged.push(point);
     });
 

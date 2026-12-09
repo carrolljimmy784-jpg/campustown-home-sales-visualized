@@ -35,13 +35,13 @@
 
     const byYear = new Map();
     priceRows.forEach(function (row) {
-      if (!row.saleDate) return;
-      const year = row.saleDate.slice(0, 4);
+      const year = window.HomeSales.data.getYear(row);
+      if (year === null) return;
       if (!byYear.has(year)) byYear.set(year, []);
       byYear.get(year).push(row.salePrice);
     });
-    const years = Array.from(byYear.keys()).sort();
-    const medians = years.map(function (year) { return window.HomeSales.metrics.median(byYear.get(year)); });
+    const years = Array.from(byYear.keys()).sort(function (a, b) { return a - b; });
+    const medians = years.map(function (year) { return window.HomeSales.data.median(byYear.get(year)); });
     const trendTrace = {
       type: "scatter",
       mode: "lines+markers",
@@ -56,15 +56,12 @@
     trendLayout.showlegend = false;
     trendLayout.yaxis = Object.assign({}, trendLayout.yaxis, { tickprefix: "$", tickformat: "~s" });
 
-    const universityCounts = new Map();
-    rows.forEach(function (row) {
-      if (row.university) universityCounts.set(row.university, (universityCounts.get(row.university) || 0) + 1);
-    });
-    const universities = Array.from(universityCounts.entries()).sort(function (a, b) { return a[1] - b[1]; });
+    const universityCounts = window.HomeSales.data.groupByCampus(rows);
+    const universities = Array.from(universityCounts.entries()).sort(function (a, b) { return a[1].length - b[1].length; });
     const countTrace = {
       type: "bar",
       orientation: "h",
-      x: universities.map(function (entry) { return entry[1]; }),
+      x: universities.map(function (entry) { return entry[1].length; }),
       y: universities.map(function (entry) { return entry[0]; }),
       marker: { color: colors.accent, opacity: 0.88 },
       hovertemplate: "%{y}<br>Matching sales: %{x:,}<extra></extra>"

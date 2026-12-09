@@ -30,13 +30,17 @@ Don't edit any of the five dataset files. Your site needs only the CSV file. The
 
 An interactive dashboard for exploring completed home sales in 18 U.S. cities and towns. Filter by university, city, sale date, bedrooms, campus distance, and reported features; share a filtered URL; compare price and timing patterns; and explore sale locations on a map.
 
+Question 1 is computed once from the full dataset, independent of dashboard filters. It groups by city and state and reports each median using only sales priced from $10,000 through $5,000,000 inclusive.
+
 ## Live site
 
 https://carrolljimmy784-jpg.github.io/campustown-home-sales-visualized/
 
 ## Data notes
 
-All 35,442 source rows are retained for filtered sale counts and the map. Price summaries and price charts include sales from $1,000 through $5,000,000; other price values remain visible as flagged map points. Days on market is `contract_date - list_date`; sales missing either date or with a contract date before the list date are excluded, not counted as zero. Price per square foot excludes missing or zero living area. Reported-feature filters do not treat missing values as “no.” The source warns that prices, property details, and dates were not independently verified against county records. See `docs/data_description_sheet.md` for the full data notes.
+All 35,442 source rows are retained for filtered sale counts and the map. Price summaries and price charts include sales from $10,000 through $5,000,000, inclusive; other price values remain visible as flagged map points. Days on market is `contract_date - list_date`; sales missing either date are excluded, not counted as zero. Price per square foot excludes missing or zero living area. Reported-feature filters do not treat missing values as “no.” The source warns that prices, property details, and dates were not independently verified against county records. See `docs/data_description_sheet.md` for the full data notes.
+
+The reusable API in `js/data.js` caches the CSV load, preserves the source CSV fields alongside typed camel-case aliases, keeps the full and filtered row arrays separate, and validates that `listing_id` values are unique. It exports `getAllRows()`, `getFilteredRows()`, `setFilteredRows(rows)`, `getValidPriceRows([rows])`, `median(values)`, `mean(values)`, `calculateDaysOnMarket(row)`, `getYear(row)`, `getMonth(row)`, `groupByCity([rows])`, and `groupByCampus([rows])`. Grouping helpers return `Map` objects of key to row arrays; with no argument, they use the current filtered set. `getMonth()` returns calendar months numbered 1–12. Rows are never deduplicated by address.
 
 ## Tools we used
 

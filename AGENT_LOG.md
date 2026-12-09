@@ -52,3 +52,73 @@ Use modular JavaScript files.
 Suggest folder structure and data flow before generating code."
 - **Agent produced:** Read the project and data instructions, inspected the CSV schema and records, proposed the architecture and price-quality policy, then implemented a static dashboard using the actual CSV column names. The user approved excluding prices below $1,000 and above $5,000,000 from price summaries.
 - **Checked or changed:** Kept all dataset files and the Pages workflow unchanged. `git diff --check` passes, and requests for the local HTML, CSS, JavaScript, and CSV returned HTTP 200. Browser validation was unavailable after browser access was declined, and no JavaScript runtime was installed. The first page draft called the dataset 14 towns; checking the CSV's distinct city values showed 18, so I changed the page to calculate and display the count dynamically and corrected the README.
+
+## 2026-12-09: Adding reusable data-processing helpers
+
+- **Asked:** "Read AGENTS.md and docs/data_description_sheet.md completely before making any changes.: Create a reusable JavaScript data processing module for the college-town home sales dataset.
+
+Requirements:
+
+- Load CSV data once.
+- Store original dataset separately from filtered data.
+- Create helper functions:
+  - getValidPriceRows()
+  - getAllRows()
+  - median()
+  - mean()
+  - calculateDaysOnMarket()
+  - getYear()
+  - getMonth()
+  - groupByCity()
+  - groupByCampus()
+
+Rules:
+- Valid sale_price is between $10,000 and $5,000,000 inclusive.
+- listing_id is unique.
+- Never remove rows because addresses match.
+- Days on market = contract_date - list_date.
+- Blank dates are missing values, not zero.
+- Year and month come from sale_date.
+- Median should be the default statistic.
+
+Use modular JavaScript."
+- **Agent produced:** Extended `js/data.js` with the reusable helper API, cached CSV loading, unique-ID validation, and separate original/filtered arrays. Updated metrics, charts, map, and documentation to use the inclusive $10,000–$5,000,000 price range.
+- **Checked or changed:** Verified all 35,442 CSV `listing_id` values are unique and counted 35,371 prices within the inclusive range (including four exactly at $10,000 and two at $5,000,000). Static checks passed for all helper exports, page references, and element IDs. No JavaScript runtime was available to execute the helpers; the dataset files and Pages workflow remain unchanged.
+
+## 2026-12-09: Implementing graded question 1
+
+- **Asked:**
+
+```text
+For upcoming prompts remember this - Use these rules for all graded questions unless a question says otherwise. They are what make the answers checkable.
+
+- **Price scope:** analyze sales with a `sale_price` from $10,000 to $5,000,000, inclusive. This is a scope rule, not a claim that every other price is wrong. It removes clear errors, such as a $0 sale, along with a small number of very high sales, some of which are real luxury homes. In the questions below, a "valid price" means a price in this range. Questions 2 and 3 tell you when to use all rows instead.
+- **Campus area** means the `university` column (11 values). **City** means city and state together, for example "Champaign, IL" (18 values).
+- **Days on market** is `contract_date` minus `list_date`, in days. Use only rows that have both dates. A blank date is not zero.
+- **Year** and **month** come from `sale_date`.
+- Use the **median** unless a question asks for the mean.
+- Rounding is up to you. Whole dollars make sense for prices, and any number of decimals is accepted for every answer, as long as it matches the answer key when both are rounded the same way: whole dollars for prices and one decimal for everything else.
+- Never remove rows because two sales share a street address. `listing_id` is the key.
+- When two or more cities or campus areas tie, report all of them. . . Now: Review the existing project architecture and implement Q1.
+
+Question:
+Which city has the highest median sale price?
+
+Requirements:
+
+- Q1 must always use the full dataset under the assignment rules.
+- Use only sales with sale_price between $10,000 and $5,000,000 inclusive.
+- Compute median sale price for every city.
+- City is city + state.
+- Determine which city has the highest median sale price.
+- Display a written answer with the exact values.
+- Create a chart showing every city's median sale price.
+- Highlight the winning city in an accent color.
+- Add labels or tooltips showing the median values.
+- Reuse existing modules whenever possible.
+- Do not rewrite the current architecture.
+
+Tell me which files you modified and why.
+```
+- **Agent produced:** Added an independent Q1 answer and Plotly chart. The answer is computed from all rows with valid prices, grouped by city and state, regardless of dashboard filters.
+- **Checked or changed:** CSV analysis found 35,442 total rows, 35,371 valid-price sales, and 18 city/state groups. Davis, CA has the highest median at $889,000, based on 941 valid-price sales. Source data and Pages workflow were not changed.
