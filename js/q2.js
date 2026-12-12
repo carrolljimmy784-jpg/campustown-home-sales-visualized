@@ -45,23 +45,31 @@
 
     return {
       cities: cities,
-      winner: cities[0] || null
+      winners: cities.length ? cities.filter(function (city) {
+        return city.gap === cities[0].gap;
+      }) : []
     };
   }
 
-  function renderTable(cities) {
+  function renderTable(cities, winners) {
     const tableBody = document.getElementById("q2-city-table");
+    const winningCities = new Set(winners.map(function (city) { return city.cityState; }));
     tableBody.replaceChildren();
     cities.forEach(function (city) {
       const row = document.createElement("tr");
-      if (city === cities[0]) row.className = "q2-winner-row";
+      if (winningCities.has(city.cityState)) row.className = "q2-winner-row";
 
       const cityCell = document.createElement("th");
       cityCell.scope = "row";
       cityCell.textContent = city.cityState;
       row.appendChild(cityCell);
 
-      [formatCurrency(city.meanPrice), formatCurrency(city.medianPrice), formatPercent(city.gap)].forEach(function (text) {
+      [
+        new Intl.NumberFormat("en-US").format(city.sales),
+        formatCurrency(city.meanPrice),
+        formatCurrency(city.medianPrice),
+        formatPercent(city.gap)
+      ].forEach(function (text) {
         const cell = document.createElement("td");
         cell.textContent = text;
         row.appendChild(cell);
@@ -78,20 +86,40 @@
     chartStatus.textContent = "";
     chartStatus.classList.remove("is-error");
 
-    if (!summary.winner) {
+    if (!summary.winners.length) {
       answer.textContent = "No cities have usable sale prices.";
       explanation.textContent = "";
       return;
     }
 
-    const winner = summary.winner;
-    answer.textContent = winner.cityState + " has the largest mean-minus-median gap: " +
-      formatPercent(winner.gap) +
+    const winner = summary.winners[0];
+    if (summary.winners.length === 1) {
+      answer.textContent = winner.cityState + " has the largest mean-minus-median gap: ";
+    } else {
+      answer.textContent = "Tie for the largest mean-minus-median gap: " +
+        summary.winners.map(function (city) { return city.cityState; }).join("; ") + " — ";
+    }
+    answer.textContent += formatPercent(winner.gap) +
       " (" + formatCurrency(winner.meanPrice) + " mean vs " +
       formatCurrency(winner.medianPrice) + " median).";
-    explanation.textContent = "Athens's upper-tail sales raise the mean. Athens has four sales above $5 million, including one at $81.51 million.";
 
-    renderTable(summary.cities);
+    const allRows = window.HomeSales.data.getAllRows();
+    const winningCityRows = allRows.filter(function (row) {
+      return row.city && row.state && summary.winners.some(function (city) {
+        return city.cityState === row.city + ", " + row.state;
+      }) && Number.isFinite(row.salePrice);
+    });
+    const upperTailRows = winningCityRows.filter(function (row) {
+      return row.salePrice > 5000000;
+    });
+    const highestSale = Math.max.apply(null, winningCityRows.map(function (row) { return row.salePrice; }));
+    explanation.textContent = "The largest gap reflects a long upper tail: " +
+      new Intl.NumberFormat("en-US").format(upperTailRows.length) +
+      " sales in " + summary.winners.map(function (city) { return city.cityState; }).join(", ") +
+      " exceed $5 million, and the highest price is " + formatCurrency(highestSale) +
+      ". Those unusually high prices pull the mean upward more than the median.";
+
+    renderTable(summary.cities, summary.winners);
 
     if (!window.Plotly) throw new Error("Plotly did not load, so the Q2 city chart cannot be displayed.");
 
@@ -109,7 +137,9 @@
       cliponaxis: false,
       marker: {
         color: chartCities.map(function (city) {
-          return city === winner ? styles.getPropertyValue("--accent").trim() : styles.getPropertyValue("--muted").trim();
+          return summary.winners.some(function (winningCity) {
+            return winningCity.cityState === city.cityState;
+          }) ? styles.getPropertyValue("--accent").trim() : styles.getPropertyValue("--muted").trim();
         })
       },
       hovertemplate: "%{y}<br>Mean-minus-median gap: %{text}<extra></extra>"

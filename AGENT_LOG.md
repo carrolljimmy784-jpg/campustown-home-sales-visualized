@@ -128,3 +128,9 @@ Tell me which files you modified and why.
 - **Asked:** "Recall the rules and directions that I sent you in our past conversations. Then, continue with the next deliverable: 1. **Q2.** Using all rows (no price rule), which city's mean sale price is furthest above its median, as a percent of the median? Show the mean and median of every city, and explain in one or two sentences what causes the largest gap. Compute the gap as (mean minus median) divided by the median."
 - **Agent produced:** Added an independent Q2 answer, gap chart, and full 18-city mean/median table. The calculation uses every row and groups city and state together; no price filter is applied.
 - **Checked or changed:** Standard-library CSV analysis confirmed 35,442 rows across 18 city/state groups. Athens, GA has the largest gap: mean $491,377, median $370,000, and gap 32.8%. The upper tail is evident in four Athens sales above $5 million, including one $81.51 million sale. Source data and Pages workflow were not changed.
+
+## 2026-12-11: Fixing Q2 chart overlap and completeness
+
+- **Asked:** "Q2 does not load in correctly, it gets covered by the chart from question 1 and also does not fully calculate what is asked"
+- **Agent produced:** Increased Q1 and Q2 chart containers to the actual Plotly-rendered height so Q1 no longer spills over the following section. Added a per-city sale count, tied-winner handling, and a dynamic upper-tail explanation based on the winning city's all-row prices.
+- **Checked or changed:** Confirmed the original CSS left chart containers at 320px while Plotly rendered charts at 576–600px, causing the overlap. Browser validation now shows Q1's card ends exactly where Q2 begins, both chart containers are 600px tall on desktop and mobile, and Q2 renders 18 city rows totaling all 35,442 sales. `git diff --check` passes.
