@@ -97,20 +97,18 @@
     return summary;
   }
 
-  function renderQuestionOne() {
-    window.HomeSales.q1.render().catch(function (error) {
-      console.error("Could not render the Q1 result chart.", error);
-      document.getElementById("q1-chart-status").textContent = error.message;
-      document.getElementById("q1-chart-status").classList.add("is-error");
+  function renderQuestion(number) {
+    const question = "q" + number;
+    window.HomeSales[question].render().catch(function (error) {
+      console.error("Could not render the " + question.toUpperCase() + " result.", error);
+      const status = document.getElementById(question + "-chart-status");
+      status.textContent = error.message;
+      status.classList.add("is-error");
     });
   }
 
-  function renderQuestionTwo() {
-    window.HomeSales.q2.render().catch(function (error) {
-      console.error("Could not render the Q2 result chart.", error);
-      document.getElementById("q2-chart-status").textContent = error.message;
-      document.getElementById("q2-chart-status").classList.add("is-error");
-    });
+  function renderQuestions() {
+    [1, 2, 3, 4, 5, 6].forEach(renderQuestion);
   }
 
   async function renderDashboard() {
@@ -190,8 +188,7 @@
   async function start() {
     window.HomeSales.theme.initialize(function () {
       if (sales.length) {
-        renderQuestionOne();
-        renderQuestionTwo();
+        renderQuestions();
         renderDashboard();
       }
     });
@@ -199,8 +196,7 @@
     try {
       await window.HomeSales.data.load();
       sales = window.HomeSales.data.getAllRows();
-      renderQuestionOne();
-      renderQuestionTwo();
+      renderQuestions();
       initializeFilters();
       setStatus("", false);
       await renderDashboard();

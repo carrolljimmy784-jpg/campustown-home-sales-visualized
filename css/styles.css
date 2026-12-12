@@ -186,6 +186,23 @@ h1 {
 .q2-table thead th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 .q2-winner-row { background: var(--accent-soft); }
 .q2-winner-row th { color: var(--accent-strong); }
+.question-section { padding-top: 34px; }
+.question-card { padding: 20px; }
+.question-answer { margin: 0 0 5px; color: var(--text); font-size: 16px; font-weight: 750; letter-spacing: -0.02em; }
+.question-scope { margin: 0; color: var(--muted); font-size: 12px; }
+.question-chart { margin-top: 12px; }
+.chart.question-chart.q3-chart { height: 560px; }
+.chart.question-chart.q4-chart,
+.chart.question-chart.q5-chart,
+.chart.question-chart.q6-chart { height: 500px; }
+.question-table-wrap { overflow-x: auto; margin-top: 12px; }
+.question-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.question-table th, .question-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+.question-table th:first-child { text-align: left; }
+.question-table thead th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.question-changed-row, .question-highlight-row { background: var(--accent-soft); }
+.question-changed-row th, .question-highlight-row th { color: var(--accent-strong); }
+.question-decrease-row th, .question-decrease-row td:last-child { color: var(--warning-text); }
 .results-heading { margin-bottom: 16px; }
 .results-heading .eyebrow, .visual-section .eyebrow, .map-section .eyebrow { margin-bottom: 4px; }
 .result-summary { margin: 0 0 3px; color: var(--muted); font-size: 13px; }
@@ -250,6 +267,13 @@ h1 {
   .q2-card { padding: 15px 12px; }
   .q2-answer { font-size: 16px; }
   .chart.q2-chart { height: 600px; }
+  .question-section { padding-top: 26px; }
+  .question-card { padding: 15px 12px; }
+  .question-answer { font-size: 15px; }
+  .chart.question-chart.q3-chart { height: 560px; }
+  .chart.question-chart.q4-chart,
+  .chart.question-chart.q5-chart,
+  .chart.question-chart.q6-chart { height: 500px; }
   .section-heading { align-items: flex-start; }
   .section-heading h2 { font-size: 21px; }
   .result-summary { max-width: 150px; text-align: right; font-size: 11px; }

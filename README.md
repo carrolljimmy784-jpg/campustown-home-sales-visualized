@@ -30,7 +30,7 @@ Don't edit any of the five dataset files. Your site needs only the CSV file. The
 
 An interactive dashboard for exploring completed home sales in 18 U.S. cities and towns. Filter by university, city, sale date, bedrooms, campus distance, and reported features; share a filtered URL; compare price and timing patterns; and explore sale locations on a map.
 
-Question 1 is computed once from the full dataset, independent of dashboard filters. It groups by city and state and reports each median using only sales priced from $10,000 through $5,000,000 inclusive.
+Questions 1–6 are computed from the full dataset, independent of dashboard filters. Q1 uses valid-price sales by city and state. Q2 uses all prices; Q3 compares city mean-price ranks with all prices and with valid prices. Q4 compares campus-area median prices in 2024 and 2025 using valid prices; Q5 uses sales with both listing and contract dates; Q6 sums tax and sale prices over valid-price sales whose positive tax is below 10% of the sale price.
 
 ## Live site
 

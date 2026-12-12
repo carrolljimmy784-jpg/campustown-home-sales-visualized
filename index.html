@@ -16,6 +16,10 @@
   <script src="js/charts.js" defer></script>
   <script src="js/q1.js" defer></script>
   <script src="js/q2.js" defer></script>
+  <script src="js/q3.js" defer></script>
+  <script src="js/q4.js" defer></script>
+  <script src="js/q5.js" defer></script>
+  <script src="js/q6.js" defer></script>
   <script src="js/map.js" defer></script>
   <script src="js/theme.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -88,6 +92,122 @@
               </tr>
             </thead>
             <tbody id="q2-city-table"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="question-section" aria-labelledby="q3-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Question 3 · City rankings</p>
+          <h2 id="q3-heading">How do mean-price city rankings change with the price rule?</h2>
+        </div>
+      </div>
+      <article class="visual-card question-card">
+        <p id="q3-answer" class="question-answer" aria-live="polite">Calculating city rankings…</p>
+        <p class="question-scope">Rank 1 is the highest mean. “All rows” includes every sale price; “Valid-price rows” includes $10,000–$5,000,000 inclusive. Rank shift = valid-price rank minus all-rows rank.</p>
+        <div id="q3-rank-chart" class="chart question-chart q3-chart" role="img" aria-label="Slope chart comparing each city's mean sale price rank under both price scopes"></div>
+        <p id="q3-chart-status" class="status-message" role="status" aria-live="polite"></p>
+        <div class="question-table-wrap">
+          <table class="question-table">
+            <thead>
+              <tr>
+                <th scope="col">City</th>
+                <th scope="col">Mean, all rows</th>
+                <th scope="col">Rank, all rows</th>
+                <th scope="col">Mean, valid prices</th>
+                <th scope="col">Rank, valid prices</th>
+                <th scope="col">Rank shift</th>
+              </tr>
+            </thead>
+            <tbody id="q3-city-table"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="question-section" aria-labelledby="q4-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Question 4 · Campus areas</p>
+          <h2 id="q4-heading">How did median sale prices change from 2024 to 2025?</h2>
+        </div>
+      </div>
+      <article class="visual-card question-card">
+        <p id="q4-answer" class="question-answer" aria-live="polite">Calculating campus-area price changes…</p>
+        <p class="question-scope">Uses sales from $10,000 to $5,000,000 inclusive. Sale year comes from sale_date; percent change = (2025 median − 2024 median) / 2024 median.</p>
+        <div id="q4-change-chart" class="chart question-chart q4-chart" role="img" aria-label="Bar chart showing percent change in median sale price by campus area"></div>
+        <p id="q4-chart-status" class="status-message" role="status" aria-live="polite"></p>
+        <div class="question-table-wrap">
+          <table class="question-table">
+            <thead>
+              <tr>
+                <th scope="col">Campus area</th>
+                <th scope="col">2024 sales</th>
+                <th scope="col">2024 median</th>
+                <th scope="col">2025 sales</th>
+                <th scope="col">2025 median</th>
+                <th scope="col">Percent change</th>
+              </tr>
+            </thead>
+            <tbody id="q4-campus-table"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="question-section" aria-labelledby="q5-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Question 5 · Campus areas</p>
+          <h2 id="q5-heading">Where do listed homes take longest to go under contract?</h2>
+        </div>
+      </div>
+      <article class="visual-card question-card">
+        <p id="q5-answer" class="question-answer" aria-live="polite">Calculating campus-area days on market…</p>
+        <p class="question-scope">Uses every sale with both list_date and contract_date; missing dates are excluded, not treated as zero. Days on market = contract_date − list_date.</p>
+        <div id="q5-dom-chart" class="chart question-chart q5-chart" role="img" aria-label="Bar chart showing median days on market by campus area"></div>
+        <p id="q5-chart-status" class="status-message" role="status" aria-live="polite"></p>
+        <div class="question-table-wrap">
+          <table class="question-table">
+            <thead>
+              <tr>
+                <th scope="col">Campus area</th>
+                <th scope="col">Sales with both dates</th>
+                <th scope="col">Median days on market</th>
+              </tr>
+            </thead>
+            <tbody id="q5-campus-table"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="question-section" aria-labelledby="q6-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Question 6 · Campus areas</p>
+          <h2 id="q6-heading">What share of sale prices goes to annual property tax?</h2>
+        </div>
+      </div>
+      <article class="visual-card question-card">
+        <p id="q6-answer" class="question-answer" aria-live="polite">Calculating campus-area tax burdens…</p>
+        <p class="question-scope">Includes valid-price rows where tax_annual_amount is greater than 0 and less than 10% of sale_price. Tax burden = sum of annual tax / sum of sale price for those rows.</p>
+        <div id="q6-tax-chart" class="chart question-chart q6-chart" role="img" aria-label="Bar chart showing annual property tax as a share of qualifying sale prices by campus area"></div>
+        <p id="q6-chart-status" class="status-message" role="status" aria-live="polite"></p>
+        <div class="question-table-wrap">
+          <table class="question-table">
+            <thead>
+              <tr>
+                <th scope="col">Campus area</th>
+                <th scope="col">Qualifying sales</th>
+                <th scope="col">Total annual tax</th>
+                <th scope="col">Total sale price</th>
+                <th scope="col">Tax burden</th>
+              </tr>
+            </thead>
+            <tbody id="q6-campus-table"></tbody>
           </table>
         </div>
       </article>

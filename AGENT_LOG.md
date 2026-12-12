@@ -134,3 +134,16 @@ Tell me which files you modified and why.
 - **Asked:** "Q2 does not load in correctly, it gets covered by the chart from question 1 and also does not fully calculate what is asked"
 - **Agent produced:** Increased Q1 and Q2 chart containers to the actual Plotly-rendered height so Q1 no longer spills over the following section. Added a per-city sale count, tied-winner handling, and a dynamic upper-tail explanation based on the winning city's all-row prices.
 - **Checked or changed:** Confirmed the original CSS left chart containers at 320px while Plotly rendered charts at 576–600px, causing the overlap. Browser validation now shows Q1's card ends exactly where Q2 begins, both chart containers are 600px tall on desktop and mobile, and Q2 renders 18 city rows totaling all 35,442 sales. `git diff --check` passes.
+
+## 2026-12-11: Implementing graded questions 3–6
+
+- **Asked:**
+
+```text
+Remember the rules that have been previously stated and revert back to the price rules as stated in each question. Where it would seem fitting, incorporate a different chart such as bar, line, scatter, histogram, box plot, or slope chart. Now, continue with the coding as answer the following questions:                                  **Q3.** Rank the cities by mean sale price twice: once using all rows, and once using only sales with a `sale_price` from $10,000 to $5,000,000, inclusive. Which cities change rank, and by how many positions? Rank 1 is the highest mean.
+**Q4.** For each campus area, what was the percent change in median sale price from 2024 to 2025? Which campus area had the largest increase, and which campus areas had a decrease?
+**Q5.** For each campus area, what is the median days on market? Which campus area is the slowest (highest median), and which is the fastest (lowest median)?
+**Q6.** For each campus area, what is the total annual property tax as a percent of the total sale price? Add up `tax_annual_amount` and add up `sale_price` for the campus area, then divide the first sum by the second. Use rows with a valid price and a `tax_annual_amount` greater than 0 and less than 10% of the sale price. A few tax amounts are obvious errors (one is $1,000,000,000), and a single one would distort a sum. Which campus area has the highest tax burden, and which has the lowest?
+```
+- **Agent produced:** Added independent Q3–Q6 analyses with a slope chart for rank changes and bar charts for campus-area price changes, days on market, and tax burden. Added full city/campus tables and documented each question’s distinct scope in the page and README.
+- **Checked or changed:** Independent CSV calculations and browser-rendered outputs agree: Q3 has three rank changes (Athens +2, Madison −1, State College −1); Q4’s largest increase is University of Illinois Urbana-Champaign (+7.6%), with decreases at UC Davis and UNC Chapel Hill; Q5’s slowest is University of Georgia (27 days), and four campuses tie fastest at 7 days; Q6’s highest burden is University of Illinois Urbana-Champaign (1.93%) and lowest is Purdue (0.63%). Browser checks confirmed 18 Q3 city rows, 11 rows for each campus question, 28,042 dated sales for Q5, and 34,683 qualifying rows for Q6, with no chart-status errors. `git diff --check` passes.
