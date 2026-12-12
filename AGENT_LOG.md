@@ -122,3 +122,9 @@ Tell me which files you modified and why.
 ```
 - **Agent produced:** Added an independent Q1 answer and Plotly chart. The answer is computed from all rows with valid prices, grouped by city and state, regardless of dashboard filters.
 - **Checked or changed:** CSV analysis found 35,442 total rows, 35,371 valid-price sales, and 18 city/state groups. Davis, CA has the highest median at $889,000, based on 941 valid-price sales. Source data and Pages workflow were not changed.
+
+## 2026-12-11: Implementing graded question 2
+
+- **Asked:** "Recall the rules and directions that I sent you in our past conversations. Then, continue with the next deliverable: 1. **Q2.** Using all rows (no price rule), which city's mean sale price is furthest above its median, as a percent of the median? Show the mean and median of every city, and explain in one or two sentences what causes the largest gap. Compute the gap as (mean minus median) divided by the median."
+- **Agent produced:** Added an independent Q2 answer, gap chart, and full 18-city mean/median table. The calculation uses every row and groups city and state together; no price filter is applied.
+- **Checked or changed:** Standard-library CSV analysis confirmed 35,442 rows across 18 city/state groups. Athens, GA has the largest gap: mean $491,377, median $370,000, and gap 32.8%. The upper tail is evident in four Athens sales above $5 million, including one $81.51 million sale. Source data and Pages workflow were not changed.

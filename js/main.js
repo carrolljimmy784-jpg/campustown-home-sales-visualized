@@ -105,6 +105,14 @@
     });
   }
 
+  function renderQuestionTwo() {
+    window.HomeSales.q2.render().catch(function (error) {
+      console.error("Could not render the Q2 result chart.", error);
+      document.getElementById("q2-chart-status").textContent = error.message;
+      document.getElementById("q2-chart-status").classList.add("is-error");
+    });
+  }
+
   async function renderDashboard() {
     const sequence = ++renderSequence;
     const filteredRows = window.HomeSales.filters.apply(sales, currentState);
@@ -183,6 +191,7 @@
     window.HomeSales.theme.initialize(function () {
       if (sales.length) {
         renderQuestionOne();
+        renderQuestionTwo();
         renderDashboard();
       }
     });
@@ -191,6 +200,7 @@
       await window.HomeSales.data.load();
       sales = window.HomeSales.data.getAllRows();
       renderQuestionOne();
+      renderQuestionTwo();
       initializeFilters();
       setStatus("", false);
       await renderDashboard();

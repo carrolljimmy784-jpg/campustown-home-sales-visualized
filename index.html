@@ -15,6 +15,7 @@
   <script src="js/metrics.js" defer></script>
   <script src="js/charts.js" defer></script>
   <script src="js/q1.js" defer></script>
+  <script src="js/q2.js" defer></script>
   <script src="js/map.js" defer></script>
   <script src="js/theme.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -59,6 +60,35 @@
         <p class="q1-scope">This result always uses all source rows with sale prices from $10,000 to $5,000,000 inclusive. It is not affected by the dashboard filters below. City is grouped by city and state.</p>
         <div id="q1-city-chart" class="chart q1-chart" role="img" aria-label="Bar chart comparing median valid sale price for every city"></div>
         <p id="q1-chart-status" class="status-message" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <section class="q2-section" aria-labelledby="q2-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Question 2 · All sale prices</p>
+          <h2 id="q2-heading">Which city's mean sale price is furthest above its median?</h2>
+        </div>
+      </div>
+      <article class="visual-card q2-card">
+        <p id="q2-answer" class="q2-answer" aria-live="polite">Calculating the all-rows answer…</p>
+        <p id="q2-explanation" class="q2-scope"></p>
+        <p class="q2-scope">Gap = (mean - median) / median. Every source row is included, regardless of sale price. City is grouped by city and state.</p>
+        <div id="q2-gap-chart" class="chart q2-chart" role="img" aria-label="Bar chart comparing the mean-minus-median percentage gap for every city"></div>
+        <p id="q2-chart-status" class="status-message" role="status" aria-live="polite"></p>
+        <div class="q2-table-wrap">
+          <table class="q2-table">
+            <thead>
+              <tr>
+                <th scope="col">City</th>
+                <th scope="col">Mean sale price</th>
+                <th scope="col">Median sale price</th>
+                <th scope="col">Mean-minus-median gap</th>
+              </tr>
+            </thead>
+            <tbody id="q2-city-table"></tbody>
+          </table>
+        </div>
       </article>
     </section>
 
