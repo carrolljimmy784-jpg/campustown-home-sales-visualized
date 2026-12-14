@@ -18,10 +18,13 @@
   <script src="js/q2.js" defer></script>
   <script src="js/q3.js" defer></script>
   <script src="js/q4.js" defer></script>
-  <script src="js/q5.js" defer></script>
+  <script src="js/q5.js?v=box-plot" defer></script>
   <script src="js/q6.js" defer></script>
   <script src="js/q7-q10.js" defer></script>
   <script src="js/insights.js" defer></script>
+  <script src="js/comparison.js" defer></script>
+  <script src="js/results-table.js" defer></script>
+  <script src="js/responsive-tables.js" defer></script>
   <script src="js/map.js" defer></script>
   <script src="js/theme.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -169,7 +172,7 @@
       <article class="visual-card question-card">
         <p id="q5-answer" class="question-answer" aria-live="polite">Calculating campus-area days on market…</p>
         <p class="question-scope">Uses every sale with both list_date and contract_date; missing dates are excluded, not treated as zero. Days on market = contract_date − list_date.</p>
-        <div id="q5-dom-chart" class="chart question-chart q5-chart" role="img" aria-label="Bar chart showing median days on market by campus area"></div>
+        <div id="q5-dom-chart" class="chart question-chart q5-chart" role="img" aria-label="Box plot showing days on market distributions by campus area"></div>
         <p id="q5-chart-status" class="status-message" role="status" aria-live="polite"></p>
         <div class="question-table-wrap">
           <table class="question-table">
@@ -383,6 +386,12 @@
           <input id="date-to-filter" type="date">
         </label>
         <label class="filter-field">
+          <span>Sale year</span>
+          <select id="year-filter">
+            <option value="">All years</option>
+          </select>
+        </label>
+        <label class="filter-field">
           <span>Minimum bedrooms</span>
           <select id="bedrooms-filter">
             <option value="">Any</option>
@@ -394,20 +403,60 @@
           </select>
         </label>
         <label class="filter-field">
-          <span>Maximum distance to campus</span>
-          <span class="input-suffix">
-            <input id="miles-filter" type="number" min="0" step="0.1" placeholder="Any distance">
-            <span aria-hidden="true">mi</span>
-          </span>
+          <span>Minimum sale price</span>
+          <input id="price-min-filter" type="number" min="0" step="any" placeholder="No minimum">
         </label>
+        <label class="filter-field">
+          <span>Maximum sale price</span>
+          <input id="price-max-filter" type="number" min="0" step="any" placeholder="No maximum">
+        </label>
+        <div class="filter-field distance-range-field">
+          <span>Distance to campus (miles)</span>
+          <div class="range-number-pair">
+            <input id="miles-min-filter" type="number" min="0" step="any" placeholder="Minimum" aria-label="Minimum distance to campus in miles">
+            <input id="miles-max-filter" type="number" min="0" step="any" placeholder="Maximum" aria-label="Maximum distance to campus in miles">
+          </div>
+          <div class="range-slider" id="miles-range-slider">
+            <span class="range-track" aria-hidden="true"></span>
+            <span class="range-selected" aria-hidden="true"></span>
+            <input id="miles-min-slider" type="range" min="0" step="any" aria-label="Minimum distance slider">
+            <input id="miles-max-slider" type="range" min="0" step="any" aria-label="Maximum distance slider">
+          </div>
+        </div>
       </div>
       <fieldset class="feature-filters">
-        <legend>Must include</legend>
-        <label class="check-field"><input id="garage-filter" type="checkbox"><span>Garage</span></label>
-        <label class="check-field"><input id="basement-filter" type="checkbox"><span>Basement</span></label>
-        <label class="check-field"><input id="fireplace-filter" type="checkbox"><span>Fireplace</span></label>
+        <legend>Home features</legend>
+        <div class="feature-filter-grid">
+          <label class="filter-field">
+            <span>Garage</span>
+            <select id="garage-filter">
+              <option value="any">Any</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Basement</span>
+            <select id="basement-filter">
+              <option value="any">Any</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Fireplace</span>
+            <select id="fireplace-filter">
+              <option value="any">Any</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </label>
+        </div>
       </fieldset>
-      <p class="filter-footnote">Feature filters include only homes reported as having that feature. Unreported values are not treated as “no.”</p>
+      <p class="filter-footnote">Unknown means the feature was not reported; it is distinct from an explicit “No.”</p>
       <p id="status-message" class="status-message" role="status" aria-live="polite">Loading sales data…</p>
     </section>
 
@@ -442,6 +491,62 @@
         </article>
       </div>
       <p class="quality-note"><strong>Price rule:</strong> price summaries and price charts include sales from $10,000 through $5,000,000, inclusive. Values outside that range remain in the sales count and map, but are excluded from price calculations and shown as flagged sales on the map.</p>
+      <section class="comparison-section" aria-labelledby="comparison-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Compare places</p>
+            <h3 id="comparison-heading">Side-by-side comparison</h3>
+          </div>
+        </div>
+        <article class="visual-card comparison-card">
+          <p class="comparison-scope">Compare valid-price sales in the current global filter selection. City and campus-area choices can be mixed.</p>
+          <div class="comparison-controls">
+            <label class="filter-field">
+              <span>First place</span>
+              <select id="compare-first"></select>
+            </label>
+            <label class="filter-field">
+              <span>Second place</span>
+              <select id="compare-second"></select>
+            </label>
+          </div>
+          <div class="question-table-wrap">
+            <table class="question-table comparison-table">
+              <thead>
+                <tr>
+                  <th scope="col">Place</th>
+                  <th scope="col">Valid-price sales</th>
+                  <th scope="col">Median sale price</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-table"></tbody>
+            </table>
+          </div>
+          <p id="comparison-status" class="status-message" role="status" aria-live="polite"></p>
+        </article>
+      </section>
+      <section class="city-results-section" aria-labelledby="city-results-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Current selection</p>
+            <h3 id="city-results-heading">Results by city</h3>
+          </div>
+        </div>
+        <div class="results-table-wrap">
+          <table class="question-table sortable-table">
+            <thead>
+              <tr>
+                <th scope="col" aria-sort="ascending"><button class="sort-button" type="button" data-sort="city">City <span aria-hidden="true">▲</span></button></th>
+                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="sales">Sales <span aria-hidden="true">↕</span></button></th>
+                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="validSales">Valid-price sales <span aria-hidden="true">↕</span></button></th>
+                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="medianPrice">Median sale price <span aria-hidden="true">↕</span></button></th>
+                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="medianDays">Median days on market <span aria-hidden="true">↕</span></button></th>
+              </tr>
+            </thead>
+            <tbody id="results-city-table"></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
     <section class="visual-section" aria-labelledby="visuals-heading">
@@ -495,6 +600,7 @@
         <div class="map-legend" aria-label="Map legend">
           <span><i class="legend-dot legend-eligible"></i>Price in analysis range</span>
           <span><i class="legend-dot legend-flagged"></i>Price outside analysis range</span>
+          <span><i class="legend-dot legend-city"></i>Click city center to filter</span>
         </div>
         <div id="sales-map" class="map" role="img" aria-label="Interactive map of filtered home sales"></div>
       </article>
@@ -551,8 +657,10 @@
       <h2 id="method-heading">How to read these numbers</h2>
       <div class="method-grid">
         <p><strong>One row is one recorded sale.</strong> Rows are keyed by listing ID; repeated street addresses are not deduplicated because they can represent separate units or sales.</p>
+        <p><strong>Price scope.</strong> Price summaries use sale prices from $10,000 to $5,000,000 inclusive, unless a question explicitly uses all rows. Out-of-scope sales remain in the data and total counts.</p>
         <p><strong>Days on market</strong> is the number of days from list date to contract date. Sales missing either date are excluded rather than counted as zero.</p>
         <p><strong>Price per square foot</strong> divides sale price by finished living area. Missing or zero living area is excluded.</p>
+        <p><strong>Other missing values.</strong> Blank garage, basement, and fireplace values are unknown, not “No.” A sale missing a value is excluded only from calculations that require that value.</p>
         <p><strong>Source caveat.</strong> Data was collected from public property listings in March 2026 and was not independently verified against county records. Campus distance is straight-line distance.</p>
       </div>
       <p class="citation">Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>

@@ -47,13 +47,74 @@
 
   function bindInput(id, eventName, render) {
     document.getElementById(id).addEventListener(eventName, function () {
-      render().catch(function (error) {
+      writeQuestionSettings(eventName === "input");
+      render().then(window.HomeSales.responsiveTables.update).catch(function (error) {
         const status = document.getElementById(id.slice(0, 3) + "-chart-status");
         console.error("Could not update " + id + ".", error);
         status.textContent = error.message;
         status.classList.add("is-error");
       });
     });
+  }
+
+  function writeQuestionSettings(replace) {
+    const params = new URLSearchParams(window.location.search);
+    const controls = {
+      q7beds: document.getElementById("q7-bedrooms").value,
+      q8min: document.getElementById("q8-price-min").value,
+      q8max: document.getElementById("q8-price-max").value,
+      q9city: document.getElementById("q9-city").value,
+      q9year: document.getElementById("q9-year").value,
+      q10campus: document.getElementById("q10-campus").value,
+      q10budget: document.getElementById("q10-budget").value,
+      q10beds: document.getElementById("q10-bedrooms").value
+    };
+    Object.keys(controls).forEach(function (key) {
+      params.delete(key);
+      if (controls[key] !== "") params.set(key, controls[key]);
+    });
+    const url = new URL(window.location.href);
+    url.search = params.toString();
+    window.history[replace ? "replaceState" : "pushState"]({}, "", url);
+  }
+
+  function restoreQuestionSettings() {
+    const params = new URLSearchParams(window.location.search);
+    const q7Raw = params.get("q7beds");
+    const q7Bedrooms = Number(q7Raw);
+    if (q7Raw !== null && Number.isInteger(q7Bedrooms) && q7Bedrooms >= 0) {
+      document.getElementById("q7-bedrooms").value = String(q7Bedrooms);
+    }
+
+    [
+      ["q8min", "q8-price-min"],
+      ["q8max", "q8-price-max"],
+      ["q10budget", "q10-budget"]
+    ].forEach(function (setting) {
+      const value = params.get(setting[0]);
+      if (value !== null && value.trim() !== "" && Number.isFinite(Number(value))) {
+        document.getElementById(setting[1]).value = value;
+      }
+    });
+
+    const q9City = params.get("q9city");
+    const q9Year = params.get("q9year");
+    const q10Campus = params.get("q10campus");
+    if (q9City && Array.from(document.getElementById("q9-city").options).some(function (option) {
+      return option.value === q9City;
+    })) document.getElementById("q9-city").value = q9City;
+    if (q9Year && Array.from(document.getElementById("q9-year").options).some(function (option) {
+      return option.value === q9Year;
+    })) document.getElementById("q9-year").value = q9Year;
+    if (q10Campus && Array.from(document.getElementById("q10-campus").options).some(function (option) {
+      return option.value === q10Campus;
+    })) document.getElementById("q10-campus").value = q10Campus;
+
+    const q10Raw = params.get("q10beds");
+    const q10Bedrooms = Number(q10Raw);
+    if (q10Raw !== null && Number.isInteger(q10Bedrooms) && q10Bedrooms >= 0) {
+      document.getElementById("q10-bedrooms").value = String(q10Bedrooms);
+    }
   }
 
   function appendTable(bodyId, rows, cells, highlight) {
@@ -441,8 +502,20 @@
       return a.localeCompare(b);
     }));
     if (q9Cities.length) document.getElementById("q9-city").value = q9Cities[0];
+    if (campuses.size) document.getElementById("q10-campus").value = Array.from(campuses).sort(function (a, b) {
+      return a.localeCompare(b);
+    })[0];
     const preferredYear = q9Years.includes(2025) ? 2025 : q9Years[q9Years.length - 1];
     if (preferredYear !== undefined) document.getElementById("q9-year").value = String(preferredYear);
+    restoreQuestionSettings();
+    window.addEventListener("popstate", function () {
+      restoreQuestionSettings();
+      Promise.all([renderQ7(), renderQ8(), renderQ9(), renderQ10()])
+        .then(window.HomeSales.responsiveTables.update)
+        .catch(function (error) {
+          console.error("Could not restore a graded-question setting.", error);
+        });
+    });
 
     ["input"].forEach(function (eventName) {
       bindInput("q7-bedrooms", eventName, renderQ7);

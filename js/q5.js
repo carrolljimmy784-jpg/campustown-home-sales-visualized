@@ -50,6 +50,7 @@
       return {
         name: entry[0],
         sales: entry[1].length,
+        days: entry[1],
         medianDays: data.median(entry[1])
       };
     }).sort(function (a, b) {
@@ -79,32 +80,38 @@
     const styles = getComputedStyle(document.documentElement);
     const chartCampuses = campuses.slice().reverse();
     const chartWidth = document.getElementById("q5-dom-chart").clientWidth;
-    await window.Plotly.react("q5-dom-chart", [{
-      type: "bar",
-      orientation: "h",
-      x: chartCampuses.map(function (campus) { return campus.medianDays; }),
-      y: chartCampuses.map(function (campus) { return campus.name; }),
-      text: chartCampuses.map(function (campus) { return formatDays(campus.medianDays); }),
-      textposition: "outside",
-      cliponaxis: false,
-      customdata: chartCampuses.map(function (campus) { return campus.sales; }),
-      marker: {
-        color: chartCampuses.map(function (campus) {
-          if (campus.slowest) return styles.getPropertyValue("--accent").trim();
-          if (campus.fastest) return styles.getPropertyValue("--warning-text").trim();
-          return styles.getPropertyValue("--muted").trim();
-        })
-      },
-      hovertemplate: "%{y}<br>Median: %{text} days<br>Sales with both dates: %{customdata:,}<extra></extra>"
-    }], {
+    const traces = chartCampuses.map(function (campus) {
+      const color = campus.slowest ? styles.getPropertyValue("--accent").trim() :
+        (campus.fastest ? styles.getPropertyValue("--warning-text").trim() :
+          styles.getPropertyValue("--muted").trim());
+      return {
+        type: "box",
+        orientation: "h",
+        name: campus.name,
+        x: campus.days,
+        y: campus.days.map(function () { return campus.name; }),
+        boxpoints: "outliers",
+        marker: { color: color, opacity: 0.65 },
+        line: { color: color },
+        fillcolor: color,
+        opacity: 0.7,
+        hovertemplate: "%{y}<br>Median: %{median:.1f} days<br>Middle 50%: %{q1:.1f}–%{q3:.1f} days<extra></extra>"
+      };
+    });
+    await window.Plotly.react("q5-dom-chart", traces, {
       autosize: true,
       height: 500,
-      margin: { l: Math.min(270, Math.max(150, chartWidth * 0.42)), r: 75, t: 15, b: 55 },
+      margin: { l: Math.min(270, Math.max(150, chartWidth * 0.42)), r: 30, t: 15, b: 55 },
       paper_bgcolor: styles.getPropertyValue("--surface").trim(),
       plot_bgcolor: styles.getPropertyValue("--surface").trim(),
       font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
-      xaxis: { title: "Median days on market", rangemode: "tozero", gridcolor: styles.getPropertyValue("--chart-grid").trim() },
-      yaxis: { automargin: true, categoryorder: "array", categoryarray: chartCampuses.map(function (campus) { return campus.name; }) },
+      xaxis: { title: "Days on market", rangemode: "tozero", gridcolor: styles.getPropertyValue("--chart-grid").trim() },
+      yaxis: {
+        automargin: true,
+        categoryorder: "array",
+        categoryarray: chartCampuses.map(function (campus) { return campus.name; })
+      },
+      showlegend: false,
       hoverlabel: { bgcolor: styles.getPropertyValue("--surface").trim(), bordercolor: styles.getPropertyValue("--chart-grid").trim() }
     }, { responsive: true, displaylogo: false });
   }

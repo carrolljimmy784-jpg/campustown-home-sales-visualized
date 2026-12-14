@@ -196,3 +196,28 @@ Do the insight paragraphs contain the numbers you are referring to? Also, make s
 
 - **Agent produced:** Added independent, interactive Q7–Q10 calculations and controls, then added an Insights section with a CSV-derived price-scope comparison table and two evidence-based paragraphs. The P1 table and both paragraphs' numeric examples populate from the loaded dataset.
 - **Checked or changed:** Browser review confirmed P1 is 168 words and P2 is 193 words. P1 displays the all-row versus valid-price means ($509,380 and $500,972) and medians ($410,000 for both), with 40 low-price and 31 high-price exclusions. P2 displays the $400,000 boundary example (3,017 below the endpoint; 3,035 at the inclusive endpoint; median campus distance 2.7 miles). These figures match independent CSV calculations. During review, an empty bedroom input was identified as potentially coercing to zero and explicit blank validation was added. Mobile layout and `git diff --check` passed.
+
+## 2026-12-14: Completing the feature checklist
+
+- **Asked:**
+
+```text
+Analyze this list and review which ones this site already contains, which ones should be added, and which ones should be fixed:
+1. **Filters and key numbers.** Filters for campus area or city, year, number of bedrooms, and price range. Key numbers, such as the median sale price and the number of sales, are shown and update automatically when the filters change.
+2. **Map filter.** An interactive map that shows the campus or city locations. Selecting a location filters the related charts and numbers to that area. The dataset does not include campus coordinates. Your agent can look up the campus landmarks listed in the [data description sheet], or place each city at the median latitude and longitude of its sales.
+3. **Range filter with a slider and number inputs.** A range filter for at least one of living area, distance from campus, or year built, with both a draggable range slider and number inputs for the minimum and maximum, so a visitor can set the range roughly by dragging or exactly by typing. The slider and the inputs stay in sync. A range filter for price is welcome but does not count for this item.
+4. **Home feature filter.** Filter by garage, basement, or fireplace. Treat blanks as unknown, not as "no": offer Any, Yes, No, and Unknown as choices.
+5. **Shareable filters.** The current filter settings are saved in the page address, so opening a copied link shows the same view.
+6. **Side-by-side comparison.** Select two campus areas or cities and compare at least their median sale price and number of sales side by side.
+7. **Sortable table.** A results table that sorts when a column header is clicked.
+8. **Responsive layout.** The layout, charts, and controls adapt to desktop, tablet, and phone screens. On a phone, nothing should need sideways scrolling.
+9. **Light and dark modes.** A toggle switches between light and dark modes. Charts, the map, and controls stay readable in both.
+10. **Data and methods section.** A section that states the rules you used (the price rule, how days on market is computed, and how missing values are handled) and cites the dataset. This item also checks that Q1 to Q10 use at least three different chart types.
+```
+
+```text
+I agree with your review, no begin with making the necessary changes so that your table would say completed next to each numbre.
+```
+
+- **Agent produced:** Completed the filter/state integration, city-center map filtering, distance slider and number input synchronization, Any/Yes/No/Unknown feature filters, URL persistence, side-by-side comparison, sortable city table, and mobile table cards. Changed Q5 to a box plot, giving Q1–Q10 bar, slope, and box-plot chart types. Clarified price scope and missing-value handling in the methodology section.
+- **Checked or changed:** Browser checks confirmed city-map selection filters to Champaign, the comparison shows two valid-price summaries, sort order changes and updates `aria-sort`, basement/fireplace known and unknown counts partition all 35,442 rows, distance values synchronize both ways, and URL settings restore on reload. Q7–Q10 update at chosen inputs with clear chart statuses. At 320, 375, 768, and 1,280 pixel viewports, document width equals client width; Q5's chart background switches with the light/dark theme. The preview initially served a cached pre-change Q5 script, so a cache-busting query was added and the refreshed page verified 11 box-plot traces. `git diff --check` passes.
