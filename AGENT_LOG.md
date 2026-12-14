@@ -147,3 +147,52 @@ Remember the rules that have been previously stated and revert back to the price
 ```
 - **Agent produced:** Added independent Q3–Q6 analyses with a slope chart for rank changes and bar charts for campus-area price changes, days on market, and tax burden. Added full city/campus tables and documented each question’s distinct scope in the page and README.
 - **Checked or changed:** Independent CSV calculations and browser-rendered outputs agree: Q3 has three rank changes (Athens +2, Madison −1, State College −1); Q4’s largest increase is University of Illinois Urbana-Champaign (+7.6%), with decreases at UC Davis and UNC Chapel Hill; Q5’s slowest is University of Georgia (27 days), and four campuses tie fastest at 7 days; Q6’s highest burden is University of Illinois Urbana-Champaign (1.93%) and lowest is Purdue (0.63%). Browser checks confirmed 18 Q3 city rows, 11 rows for each campus question, 28,042 dated sales for Q5, and 34,683 qualifying rows for Q6, with no chart-status errors. `git diff --check` passes.
+
+## 2026-12-14: Implementing Q7–Q10 and adding Insights
+
+- **Asked:** The user supplied these prompts during this work:
+
+```text
+Recall the rule sheets attached to this window and the following: Use these rules for all graded questions unless a question says otherwise. They are what make the answers checkable.
+
+- **Price scope:** analyze sales with a `sale_price` from $10,000 to $5,000,000, inclusive. This is a scope rule, not a claim that every other price is wrong. It removes clear errors, such as a $0 sale, along with a small number of very high sales, some of which are real luxury homes. In the questions below, a "valid price" means a price in this range. Questions 2 and 3 tell you when to use all rows instead.
+- **Campus area** means the `university` column (11 values). **City** means city and state together, for example "Champaign, IL" (18 values).
+- **Days on market** is `contract_date` minus `list_date`, in days. Use only rows that have both dates. A blank date is not zero.
+- **Year** and **month** come from `sale_date`.
+- Use the **median** unless a question asks for the mean.
+- Rounding is up to you. Whole dollars make sense for prices, and any number of decimals is accepted for every answer, as long as it matches the answer key when both are rounded the same way: whole dollars for prices and one decimal for everything else.
+- Never remove rows because two sales share a street address. `listing_id` is the key.
+- When two or more cities or campus areas tie, report all of them.
+```
+
+```text
+Q7 to Q10 depend on settings a visitor chooses, such as a number of bedrooms or a price range. For these four, the chart and the written answer must both update when the settings change. Graders will check Q7 to Q10 at settings of their own choosing, so the site must compute the answers from the data rather than show fixed numbers. Q7 to Q10 can have their own controls or reuse the site's filters, as long as a grader can set each input the question names. For Q8 and Q10, let visitors enter any amount (for example with number inputs), not only a few preset ranges. Ranges and limits include their end values, so a maximum budget of $400,000 includes a $400,000 sale. In Q7, Q8, and Q10 the price scope still applies, so a sale above $5,000,000 is never counted, even if a visitor types a higher amount. Q9 uses all rows, as it says. Here is questions 7 thorugh 10:           Q7. For a selected number of bedrooms (exactly that number), which city has the lowest median sale price? Show every city's median sale price and number of sales for that bedroom count.
+Q8. For a selected price range, which city has the shortest median days on market? Show every city's median days on market and the number of sales used.
+Q9. For a selected city and year, how many sales were recorded in each month, January to December? Use all rows with a sale date. Identify the month with the most sales.
+Q10. For a selected campus area, maximum budget, and minimum number of bedrooms, what is the median distance to campus (miles_to_campus), and how many sales meet the conditions?
+```
+
+```text
+Q7 to Q10 depend on settings a visitor chooses, such as a number of bedrooms or a price range. For these four, the chart and the written answer must both update when the settings change. **Graders will check Q7 to Q10 at settings of their own choosing**, so the site must compute the answers from the data rather than show fixed numbers. Q7 to Q10 can have their own controls or reuse the site's filters, as long as a grader can set each input the question names. For Q8 and Q10, let visitors enter any amount (for example with number inputs), not only a few preset ranges. Ranges and limits include their end values, so a maximum budget of $400,000 includes a $400,000 sale. In Q7, Q8, and Q10 the price scope still applies, so a sale above $5,000,000 is never counted, even if a visitor types a higher amount. Q9 uses all rows, as it says. Here is questions 7-10:
+
+**Q7.** For a selected number of bedrooms (exactly that number), which city has the lowest median sale price? Show every city's median sale price and number of sales for that bedroom count.
+**Q8.** For a selected price range, which city has the shortest median days on market? Show every city's median days on market and the number of sales used.
+**Q9.** For a selected city and year, how many sales were recorded in each month, January to December? Use all rows with a sale date. Identify the month with the most sales.
+**Q10.** For a selected campus area, maximum budget, and minimum number of bedrooms, what is the median distance to campus (`miles_to_campus`), and how many sales meet the conditions?
+```
+
+```text
+Answer **both** of the following on your site, in a section titled **Insights**. Each answer should be about 150 to 300 words. There is no single right answer. These are graded generously on whether you are specific and support what you say.
+
+You do not have to write these by hand. You can prompt your coding agent to write them, for example by asking it to measure how a data-quality problem affects the results for P1, or by telling it what happened while you worked with it. Read what it writes before you merge: the numbers must match your site, and P2 should describe your own experience.
+
+1. **P1. Data quality (5 points).** Pick one data-quality problem from the "[Five things that will bite youLinks to an external site.](https://github.com/uidfc-business-emerging-technologies/campustown-home-sales-starter/blob/main/docs/data_description_sheet.md#five-things-that-will-bite-you)" section of the data description sheet ([`docs/data_description_sheet.md`Links to an external site.](https://github.com/uidfc-business-emerging-technologies/campustown-home-sales-starter/blob/main/docs/data_description_sheet.md)). Explain how you handled the problem and how it changed your analysis results, if it did. Show the effect with numbers, for example a median, a mean, or a ranking before and after your rule, and include at least one chart or table.
+2. **P2. Working with a coding agent (5 points).** Discuss how using a coding agent to perform the analysis was different from performing the analysis yourself with pandas or SQL in a Jupyter notebook, and which method you prefer. Use specific examples from this project, such as a step that went faster, a mistake the agent made and how you caught it, or something that would have been harder in a notebook.
+```
+
+```text
+Do the insight paragraphs contain the numbers you are referring to? Also, make sure that the agent log is updated with all prompts that I have submitted to you.
+```
+
+- **Agent produced:** Added independent, interactive Q7–Q10 calculations and controls, then added an Insights section with a CSV-derived price-scope comparison table and two evidence-based paragraphs. The P1 table and both paragraphs' numeric examples populate from the loaded dataset.
+- **Checked or changed:** Browser review confirmed P1 is 168 words and P2 is 193 words. P1 displays the all-row versus valid-price means ($509,380 and $500,972) and medians ($410,000 for both), with 40 low-price and 31 high-price exclusions. P2 displays the $400,000 boundary example (3,017 below the endpoint; 3,035 at the inclusive endpoint; median campus distance 2.7 miles). These figures match independent CSV calculations. During review, an empty bedroom input was identified as potentially coercing to zero and explicit blank validation was added. Mobile layout and `git diff --check` passed.

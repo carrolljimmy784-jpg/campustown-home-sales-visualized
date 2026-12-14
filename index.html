@@ -21,6 +21,7 @@
   <script src="js/q5.js" defer></script>
   <script src="js/q6.js" defer></script>
   <script src="js/q7-q10.js" defer></script>
+  <script src="js/insights.js" defer></script>
   <script src="js/map.js" defer></script>
   <script src="js/theme.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -497,6 +498,52 @@
         </div>
         <div id="sales-map" class="map" role="img" aria-label="Interactive map of filtered home sales"></div>
       </article>
+    </section>
+
+    <section class="insights-section" aria-labelledby="insights-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">What the data and process show</p>
+          <h2 id="insights-heading">Insights</h2>
+        </div>
+      </div>
+      <div class="insights-grid">
+        <article class="visual-card insight-card" aria-labelledby="p1-heading">
+          <h3 id="p1-heading">P1. Data quality: sale-price extremes</h3>
+          <p>Sale price has two documented hazards: values range from <span id="insight-min-price">—</span> to <span id="insight-max-price">—</span>, including clear errors and some real luxury homes. I applied the site's stated analysis scope: include prices from $10,000 through $5,000,000, inclusive, and exclude other values from price calculations without declaring every excluded sale false. This removes <span id="insight-below-count">—</span> records below the floor and <span id="insight-above-count">—</span> above the ceiling, leaving <span id="insight-valid-sales">—</span> of <span id="insight-all-sales">—</span> sales in scope. The table compares mean and median before and after the rule. The mean falls by <span id="insight-mean-change">—</span>, while the median remains <span id="insight-all-median">—</span> under both scopes. In this dataset, therefore, the tails pull the mean upward but do not move the middle sale. This matters because a mean-based comparison responds more to extreme prices than the site's median-price answers. The cutoff is a scope choice, not proof that every excluded sale is wrong: the data notes that some sales above $5 million are real luxury homes. The valid-price results describe a defined market range; excluded records remain in the total sales count and map.</p>
+          <div class="insight-table-wrap">
+            <table class="insight-table">
+              <caption>Sale-price statistics before and after applying the valid-price scope</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Scope</th>
+                  <th scope="col">Sales</th>
+                  <th scope="col">Mean sale price</th>
+                  <th scope="col">Median sale price</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">All recorded prices</th>
+                  <td id="insight-table-all-count">—</td>
+                  <td id="insight-table-all-mean">—</td>
+                  <td id="insight-table-all-median">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">$10,000–$5,000,000 inclusive</th>
+                  <td id="insight-table-valid-count">—</td>
+                  <td id="insight-table-valid-mean">—</td>
+                  <td id="insight-table-valid-median">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article class="visual-card insight-card" aria-labelledby="p2-heading">
+          <h3 id="p2-heading">P2. Working with a coding agent</h3>
+          <p>Using a coding agent felt different from working in a Jupyter notebook because I could describe the site behavior—exact bedroom count, editable price bounds, city and year, or campus and budget—and have it connect the controls, calculations, written results, and charts in the existing page. That end-to-end translation across HTML, JavaScript, and CSS was the biggest time saver. A notebook could produce the grouped results, but I would still need to build the interface and wire it to the data. I did not assume that a working chart meant the logic was right: while reviewing numeric inputs, I caught that an empty bedroom field could be coerced to zero in JavaScript, so I added explicit blank-value validation. I also tested Q10 just below the $400,000 budget limit and at the inclusive limit; the qualifying counts changed from <span id="insight-budget-below">—</span> to <span id="insight-budget-at">—</span>, with a median distance of <span id="insight-budget-distance">—</span>. I cross-checked that result with a separate CSV calculation. For this task, I prefer the agent for turning verified analysis into an interactive site, with independent checks; I would prefer a notebook for open-ended exploration, rapid trial groupings, and inspecting each analysis step cell by cell.</p>
+        </article>
+      </div>
     </section>
 
     <section class="methodology" aria-labelledby="method-heading">

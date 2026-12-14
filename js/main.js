@@ -197,6 +197,7 @@
       await window.HomeSales.data.load();
       sales = window.HomeSales.data.getAllRows();
       window.HomeSales.q7.initialize(sales);
+      window.HomeSales.insights.render(sales);
       renderQuestions();
       initializeFilters();
       setStatus("", false);
