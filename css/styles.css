@@ -190,11 +190,17 @@ h1 {
 .question-card { padding: 20px; }
 .question-answer { margin: 0 0 5px; color: var(--text); font-size: 16px; font-weight: 750; letter-spacing: -0.02em; }
 .question-scope { margin: 0; color: var(--muted); font-size: 12px; }
+.question-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.question-controls .filter-field { width: min(230px, 100%); }
 .question-chart { margin-top: 12px; }
 .chart.question-chart.q3-chart { height: 560px; }
 .chart.question-chart.q4-chart,
 .chart.question-chart.q5-chart,
-.chart.question-chart.q6-chart { height: 500px; }
+.chart.question-chart.q6-chart,
+.chart.question-chart.q7-chart,
+.chart.question-chart.q8-chart { height: 500px; }
+.chart.question-chart.q9-chart { height: 360px; }
+.chart.question-chart.q10-chart { height: 240px; }
 .question-table-wrap { overflow-x: auto; margin-top: 12px; }
 .question-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .question-table th, .question-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
@@ -273,7 +279,11 @@ h1 {
   .chart.question-chart.q3-chart { height: 560px; }
   .chart.question-chart.q4-chart,
   .chart.question-chart.q5-chart,
-  .chart.question-chart.q6-chart { height: 500px; }
+  .chart.question-chart.q6-chart,
+  .chart.question-chart.q7-chart,
+  .chart.question-chart.q8-chart { height: 500px; }
+  .chart.question-chart.q9-chart { height: 360px; }
+  .chart.question-chart.q10-chart { height: 240px; }
   .section-heading { align-items: flex-start; }
   .section-heading h2 { font-size: 21px; }
   .result-summary { max-width: 150px; text-align: right; font-size: 11px; }

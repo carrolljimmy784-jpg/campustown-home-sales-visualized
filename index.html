@@ -20,6 +20,7 @@
   <script src="js/q4.js" defer></script>
   <script src="js/q5.js" defer></script>
   <script src="js/q6.js" defer></script>
+  <script src="js/q7-q10.js" defer></script>
   <script src="js/map.js" defer></script>
   <script src="js/theme.js" defer></script>
   <script src="js/main.js" defer></script>
@@ -210,6 +211,141 @@
             <tbody id="q6-campus-table"></tbody>
           </table>
         </div>
+      </article>
+    </section>
+
+    <section class="question-section" aria-labelledby="q7-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Question 7 · Bedroom count</p>
+          <h2 id="q7-heading">Which city has the lowest median sale price for homes with this many bedrooms?</h2>
+        </div>
+      </div>
+      <article class="visual-card question-card">
+        <div class="question-controls">
+          <label class="filter-field">
+            <span>Exactly this many bedrooms</span>
+            <input id="q7-bedrooms" type="number" min="0" step="1" value="3">
+          </label>
+        </div>
+        <p class="question-scope">Includes sales with exactly the selected bedroom count and sale prices from $10,000 to $5,000,000 inclusive. Cities are city and state together.</p>
+        <p id="q7-answer" class="question-answer" aria-live="polite">Calculating city prices…</p>
+        <div id="q7-price-chart" class="chart question-chart q7-chart" role="img" aria-label="Bar chart comparing median valid sale price by city for the selected bedroom count"></div>
+        <p id="q7-chart-status" class="status-message" role="status" aria-live="polite"></p>
+        <div class="question-table-wrap">
+          <table class="question-table">
+            <thead>
+              <tr>
+                <th scope="col">City</th>
+                <th scope="col">Valid-price sales</th>
+                <th scope="col">Median sale price</th>
+              </tr>
+            </thead>
+            <tbody id="q7-city-table"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="question-section" aria-labelledby="q8-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Question 8 · Price range</p>
+          <h2 id="q8-heading">Which city has the shortest median days on market in this price range?</h2>
+        </div>
+      </div>
+      <article class="visual-card question-card">
+        <div class="question-controls">
+          <label class="filter-field">
+            <span>Minimum sale price (inclusive)</span>
+            <input id="q8-price-min" type="number" min="0" step="any" value="10000">
+          </label>
+          <label class="filter-field">
+            <span>Maximum sale price (inclusive)</span>
+            <input id="q8-price-max" type="number" min="0" step="any" value="5000000">
+          </label>
+        </div>
+        <p class="question-scope">Price bounds include their endpoints and are intersected with the required $10,000–$5,000,000 valid-price scope. Only sales with both list_date and contract_date are used.</p>
+        <p id="q8-answer" class="question-answer" aria-live="polite">Calculating city days on market…</p>
+        <div id="q8-dom-chart" class="chart question-chart q8-chart" role="img" aria-label="Bar chart comparing median days on market by city in the selected price range"></div>
+        <p id="q8-chart-status" class="status-message" role="status" aria-live="polite"></p>
+        <div class="question-table-wrap">
+          <table class="question-table">
+            <thead>
+              <tr>
+                <th scope="col">City</th>
+                <th scope="col">Sales used</th>
+                <th scope="col">Median days on market</th>
+              </tr>
+            </thead>
+            <tbody id="q8-city-table"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="question-section" aria-labelledby="q9-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Question 9 · Monthly sales</p>
+          <h2 id="q9-heading">How many sales were recorded in each month for this city and year?</h2>
+        </div>
+      </div>
+      <article class="visual-card question-card">
+        <div class="question-controls">
+          <label class="filter-field">
+            <span>City</span>
+            <select id="q9-city"></select>
+          </label>
+          <label class="filter-field">
+            <span>Sale year</span>
+            <select id="q9-year"></select>
+          </label>
+        </div>
+        <p class="question-scope">Uses all rows with a valid sale_date, regardless of sale price. Each month from January through December is shown, including months with no recorded sales.</p>
+        <p id="q9-answer" class="question-answer" aria-live="polite">Calculating monthly sales…</p>
+        <div id="q9-month-chart" class="chart question-chart q9-chart" role="img" aria-label="Bar chart showing sales in each month for the selected city and year"></div>
+        <p id="q9-chart-status" class="status-message" role="status" aria-live="polite"></p>
+        <div class="question-table-wrap">
+          <table class="question-table">
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Sales</th>
+              </tr>
+            </thead>
+            <tbody id="q9-month-table"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="question-section" aria-labelledby="q10-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Question 10 · Campus distance</p>
+          <h2 id="q10-heading">What is the median distance to campus for homes within this budget?</h2>
+        </div>
+      </div>
+      <article class="visual-card question-card">
+        <div class="question-controls">
+          <label class="filter-field">
+            <span>Campus area</span>
+            <select id="q10-campus"></select>
+          </label>
+          <label class="filter-field">
+            <span>Maximum budget (inclusive)</span>
+            <input id="q10-budget" type="number" min="0" step="any" value="400000">
+          </label>
+          <label class="filter-field">
+            <span>Minimum bedrooms</span>
+            <input id="q10-bedrooms" type="number" min="0" step="1" value="3">
+          </label>
+        </div>
+        <p class="question-scope">Uses the selected campus area, at least the selected bedroom count, and sale prices from $10,000 through $5,000,000 inclusive and at or below the budget. Distances are straight-line miles.</p>
+        <p id="q10-answer" class="question-answer" aria-live="polite">Calculating campus distance…</p>
+        <div id="q10-distance-chart" class="chart question-chart q10-chart" role="img" aria-label="Chart showing median miles to campus for sales matching the selected conditions"></div>
+        <p id="q10-chart-status" class="status-message" role="status" aria-live="polite"></p>
       </article>
     </section>
 

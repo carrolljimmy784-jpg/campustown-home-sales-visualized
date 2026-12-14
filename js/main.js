@@ -108,7 +108,7 @@
   }
 
   function renderQuestions() {
-    [1, 2, 3, 4, 5, 6].forEach(renderQuestion);
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(renderQuestion);
   }
 
   async function renderDashboard() {
@@ -196,6 +196,7 @@
     try {
       await window.HomeSales.data.load();
       sales = window.HomeSales.data.getAllRows();
+      window.HomeSales.q7.initialize(sales);
       renderQuestions();
       initializeFilters();
       setStatus("", false);

@@ -1,0 +1,464 @@
+(function () {
+  "use strict";
+
+  const MIN_VALID_PRICE = 10000;
+  const MAX_VALID_PRICE = 5000000;
+  const MONTHS = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  let allRows = [];
+
+  function numberFormat(value, maximumFractionDigits) {
+    return new Intl.NumberFormat("en-US", {
+      maximumFractionDigits: maximumFractionDigits === undefined ? 0 : maximumFractionDigits
+    }).format(value);
+  }
+
+  function formatCurrency(value) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0
+    }).format(value);
+  }
+
+  function formatDays(value) {
+    return numberFormat(value, 1);
+  }
+
+  function cityName(row) {
+    const city = row.city || "Unknown city";
+    return row.state ? city + ", " + row.state : city;
+  }
+
+  function cityNames(rows) {
+    return Array.from(new Set(rows.map(cityName))).sort(function (a, b) {
+      return a.localeCompare(b);
+    });
+  }
+
+  function addOptions(select, values) {
+    select.replaceChildren();
+    values.forEach(function (value) {
+      select.add(new Option(value.label || value, value.value || value));
+    });
+  }
+
+  function bindInput(id, eventName, render) {
+    document.getElementById(id).addEventListener(eventName, function () {
+      render().catch(function (error) {
+        const status = document.getElementById(id.slice(0, 3) + "-chart-status");
+        console.error("Could not update " + id + ".", error);
+        status.textContent = error.message;
+        status.classList.add("is-error");
+      });
+    });
+  }
+
+  function appendTable(bodyId, rows, cells, highlight) {
+    const body = document.getElementById(bodyId);
+    body.replaceChildren();
+    rows.forEach(function (item) {
+      const row = document.createElement("tr");
+      if (highlight && highlight(item)) row.className = "question-highlight-row";
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = item.name;
+      row.appendChild(heading);
+      cells(item).forEach(function (text) {
+        const cell = document.createElement("td");
+        cell.textContent = text;
+        row.appendChild(cell);
+      });
+      body.appendChild(row);
+    });
+  }
+
+  function startChart(chartId) {
+    const status = document.getElementById(chartId.replace(/-(price|dom|month|distance)-chart$/, "-chart-status"));
+    status.textContent = "";
+    status.classList.remove("is-error");
+    if (!window.Plotly) {
+      throw new Error("Plotly did not load, so this question's chart cannot be displayed.");
+    }
+    return {
+      element: document.getElementById(chartId),
+      styles: getComputedStyle(document.documentElement)
+    };
+  }
+
+  function chartLayout(chart, title, xaxis, height) {
+    const styles = chart.styles;
+    return {
+      autosize: true,
+      height: height,
+      margin: { l: 150, r: 90, t: 12, b: 55 },
+      paper_bgcolor: styles.getPropertyValue("--surface").trim(),
+      plot_bgcolor: styles.getPropertyValue("--surface").trim(),
+      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
+      xaxis: Object.assign({
+        title: title,
+        rangemode: "tozero",
+        gridcolor: styles.getPropertyValue("--chart-grid").trim(),
+        zerolinecolor: styles.getPropertyValue("--chart-grid").trim()
+      }, xaxis),
+      yaxis: {
+        automargin: true,
+        categoryorder: "array",
+        categoryarray: [],
+        gridcolor: styles.getPropertyValue("--chart-grid").trim(),
+        zerolinecolor: styles.getPropertyValue("--chart-grid").trim()
+      },
+      hoverlabel: {
+        bgcolor: styles.getPropertyValue("--surface").trim(),
+        bordercolor: styles.getPropertyValue("--chart-grid").trim(),
+        font: { color: styles.getPropertyValue("--text").trim() }
+      }
+    };
+  }
+
+  function renderCityChart(chartId, cities, metricKey, formatMetric, metricTitle, countTitle, winnerKey, axisOptions) {
+    const chart = startChart(chartId);
+    const visibleCities = cities.filter(function (city) {
+      return city[metricKey] !== null;
+    }).sort(function (a, b) {
+      return a[metricKey] - b[metricKey] || a.name.localeCompare(b.name);
+    });
+    const colors = chart.styles;
+    const winnerNames = new Set(cities.filter(function (city) {
+      return city[winnerKey];
+    }).map(function (city) { return city.name; }));
+    const trace = {
+      type: "bar",
+      orientation: "h",
+      x: visibleCities.map(function (city) { return city[metricKey]; }),
+      y: visibleCities.map(function (city) { return city.name; }),
+      text: visibleCities.map(function (city) { return formatMetric(city[metricKey]); }),
+      textposition: "outside",
+      cliponaxis: false,
+      customdata: visibleCities.map(function (city) {
+        return [city.sales, formatMetric(city[metricKey])];
+      }),
+      marker: {
+        color: visibleCities.map(function (city) {
+          return winnerNames.has(city.name) ?
+            colors.getPropertyValue("--accent").trim() :
+            colors.getPropertyValue("--muted").trim();
+        })
+      },
+      hovertemplate: "%{y}<br>" + metricTitle + ": %{customdata[1]}<br>" +
+        countTitle + ": %{customdata[0]:,}<extra></extra>"
+    };
+    const layout = chartLayout(
+      chart,
+      metricTitle,
+      axisOptions,
+      Math.max(chart.element.clientHeight || 500, Math.max(visibleCities.length, 1) * 32)
+    );
+    layout.margin.l = 150;
+    layout.margin.r = 105;
+    layout.yaxis.categoryarray = visibleCities.map(function (city) { return city.name; });
+    if (!visibleCities.length) {
+      layout.annotations = [{
+        text: "No cities have sales matching these settings.",
+        showarrow: false,
+        x: 0.5,
+        y: 0.5,
+        xref: "paper",
+        yref: "paper",
+        font: { color: colors.getPropertyValue("--muted").trim() }
+      }];
+    }
+    return window.Plotly.react(chartId, [trace], layout, { responsive: true, displaylogo: false });
+  }
+
+  function exactBedroomCount() {
+    const raw = document.getElementById("q7-bedrooms").value.trim();
+    if (!raw) return null;
+    const value = Number(raw);
+    return Number.isInteger(value) && value >= 0 ? value : null;
+  }
+
+  async function renderQ7() {
+    const data = window.HomeSales.data;
+    const bedrooms = exactBedroomCount();
+    const cities = cityNames(allRows).map(function (name) {
+      return { name: name, prices: [] };
+    });
+    const byName = new Map(cities.map(function (city) { return [city.name, city]; }));
+    if (bedrooms !== null) {
+      data.getValidPriceRows(allRows).forEach(function (row) {
+        if (row.bedrooms === bedrooms) byName.get(cityName(row)).prices.push(row.salePrice);
+      });
+    }
+    cities.forEach(function (city) {
+      city.sales = city.prices.length;
+      city.medianPrice = data.median(city.prices);
+    });
+    const available = cities.filter(function (city) { return city.medianPrice !== null; });
+    const lowest = available.length ? Math.min.apply(null, available.map(function (city) {
+      return city.medianPrice;
+    })) : null;
+    cities.forEach(function (city) {
+      city.lowest = city.medianPrice !== null && city.medianPrice === lowest;
+    });
+
+    const answer = document.getElementById("q7-answer");
+    if (bedrooms === null) {
+      answer.textContent = "Enter a whole number of bedrooms to compare cities.";
+    } else if (available.length) {
+      const winners = available.filter(function (city) { return city.lowest; });
+      answer.textContent = (winners.length > 1 ? "Tie for the lowest median sale price: " : "Lowest median sale price: ") +
+        winners.map(function (city) { return city.name; }).join("; ") + " at " +
+        formatCurrency(lowest) + " for exactly " + bedrooms + " bedrooms.";
+    } else {
+      answer.textContent = "No valid-price sales have exactly " + bedrooms + " bedrooms.";
+    }
+    appendTable("q7-city-table", cities, function (city) {
+      return [numberFormat(city.sales), city.medianPrice === null ? "—" : formatCurrency(city.medianPrice)];
+    }, function (city) { return city.lowest; });
+    return renderCityChart(
+      "q7-price-chart", cities, "medianPrice", formatCurrency, "Median sale price",
+      "Valid-price sales", "lowest", { tickprefix: "$", tickformat: "~s" }
+    );
+  }
+
+  function inputAmount(id, fallback) {
+    const raw = document.getElementById(id).value.trim();
+    if (!raw) return fallback;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : null;
+  }
+
+  async function renderQ8() {
+    const data = window.HomeSales.data;
+    const requestedMin = inputAmount("q8-price-min", MIN_VALID_PRICE);
+    const requestedMax = inputAmount("q8-price-max", MAX_VALID_PRICE);
+    const cities = cityNames(allRows).map(function (name) {
+      return { name: name, days: [] };
+    });
+    const byName = new Map(cities.map(function (city) { return [city.name, city]; }));
+    const validRange = requestedMin !== null && requestedMax !== null;
+    if (validRange && requestedMin <= requestedMax) {
+      data.getValidPriceRows(allRows).forEach(function (row) {
+        if (row.salePrice < requestedMin || row.salePrice > requestedMax) return;
+        const days = data.calculateDaysOnMarket(row);
+        if (days !== null) byName.get(cityName(row)).days.push(days);
+      });
+    }
+    cities.forEach(function (city) {
+      city.sales = city.days.length;
+      city.medianDays = data.median(city.days);
+    });
+    const available = cities.filter(function (city) { return city.medianDays !== null; });
+    const shortest = available.length ? Math.min.apply(null, available.map(function (city) {
+      return city.medianDays;
+    })) : null;
+    cities.forEach(function (city) {
+      city.shortest = city.medianDays !== null && city.medianDays === shortest;
+    });
+
+    const answer = document.getElementById("q8-answer");
+    if (!validRange) {
+      answer.textContent = "Enter valid numeric price bounds to compare cities.";
+    } else if (requestedMin > requestedMax) {
+      answer.textContent = "The minimum price must not exceed the maximum price.";
+    } else if (available.length) {
+      const winners = available.filter(function (city) { return city.shortest; });
+      answer.textContent = (winners.length > 1 ? "Tie for the shortest median days on market: " : "Shortest median days on market: ") +
+        winners.map(function (city) { return city.name; }).join("; ") + " at " +
+        formatDays(shortest) + " days.";
+    } else {
+      answer.textContent = "No sales with both dates fall within this valid-price range.";
+    }
+    appendTable("q8-city-table", cities, function (city) {
+      return [numberFormat(city.sales), city.medianDays === null ? "—" : formatDays(city.medianDays)];
+    }, function (city) { return city.shortest; });
+    return renderCityChart(
+      "q8-dom-chart", cities, "medianDays", formatDays, "Median days on market",
+      "Sales used", "shortest", { ticksuffix: " days" }
+    );
+  }
+
+  async function renderQ9() {
+    const data = window.HomeSales.data;
+    const selectedCity = document.getElementById("q9-city").value;
+    const selectedYear = Number(document.getElementById("q9-year").value);
+    const counts = MONTHS.map(function () { return 0; });
+    allRows.forEach(function (row) {
+      if (cityName(row) !== selectedCity || data.getYear(row) !== selectedYear) return;
+      const month = data.getMonth(row);
+      if (month !== null && month >= 1 && month <= 12) counts[month - 1] += 1;
+    });
+    const total = counts.reduce(function (sum, count) { return sum + count; }, 0);
+    const peak = total ? Math.max.apply(null, counts) : null;
+    const peakMonths = peak === null ? [] : MONTHS.filter(function (_, index) {
+      return counts[index] === peak;
+    });
+
+    document.getElementById("q9-answer").textContent = total ?
+      (peakMonths.length > 1 ? "Most sales were recorded in a tie across " : "Most sales were recorded in ") +
+        peakMonths.join("; ") + " (" + numberFormat(peak) + " sales) for " + selectedCity + " in " + selectedYear + "." :
+      "No sales with a sale date were recorded for " + selectedCity + " in " + selectedYear + ".";
+    appendTable("q9-month-table", MONTHS.map(function (name, index) {
+      return { name: name, sales: counts[index] };
+    }), function (month) {
+      return [numberFormat(month.sales)];
+    }, function (month) { return total > 0 && month.sales === peak; });
+
+    const chart = startChart("q9-month-chart");
+    const styles = chart.styles;
+    const trace = {
+      type: "bar",
+      x: MONTHS,
+      y: counts,
+      marker: {
+        color: counts.map(function (count) {
+          return total > 0 && count === peak ?
+            styles.getPropertyValue("--accent").trim() :
+            styles.getPropertyValue("--muted").trim();
+        })
+      },
+      hovertemplate: "%{x}<br>Sales: %{y:,}<extra></extra>"
+    };
+    const layout = {
+      autosize: true,
+      height: chart.element.clientHeight || 360,
+      margin: { l: 55, r: 20, t: 15, b: 65 },
+      paper_bgcolor: styles.getPropertyValue("--surface").trim(),
+      plot_bgcolor: styles.getPropertyValue("--surface").trim(),
+      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
+      xaxis: { gridcolor: styles.getPropertyValue("--chart-grid").trim(), tickangle: -30 },
+      yaxis: { title: "Sales", rangemode: "tozero", dtick: 1, gridcolor: styles.getPropertyValue("--chart-grid").trim() },
+      hoverlabel: {
+        bgcolor: styles.getPropertyValue("--surface").trim(),
+        bordercolor: styles.getPropertyValue("--chart-grid").trim(),
+        font: { color: styles.getPropertyValue("--text").trim() }
+      }
+    };
+    return window.Plotly.react("q9-month-chart", [trace], layout, { responsive: true, displaylogo: false });
+  }
+
+  async function renderQ10() {
+    const data = window.HomeSales.data;
+    const campus = document.getElementById("q10-campus").value;
+    const budget = inputAmount("q10-budget", MAX_VALID_PRICE);
+    const bedroomInput = document.getElementById("q10-bedrooms").value.trim();
+    const bedrooms = Number(bedroomInput);
+    const validBedrooms = bedroomInput !== "" && Number.isInteger(bedrooms) && bedrooms >= 0;
+    const matches = [];
+    if (budget !== null && validBedrooms) {
+      data.getValidPriceRows(allRows).forEach(function (row) {
+        if (row.university === campus && row.salePrice <= budget &&
+            Number.isFinite(row.bedrooms) && row.bedrooms >= bedrooms) {
+          matches.push(row);
+        }
+      });
+    }
+    const medianDistance = data.median(matches.map(function (row) { return row.milesToCampus; }));
+    const answer = document.getElementById("q10-answer");
+    if (budget === null) {
+      answer.textContent = "Enter a valid maximum budget.";
+    } else if (!validBedrooms) {
+      answer.textContent = "Enter a whole-number minimum bedroom count.";
+    } else if (!matches.length) {
+      answer.textContent = "No valid-price sales meet these campus, budget, and bedroom conditions.";
+    } else if (medianDistance === null) {
+      answer.textContent = numberFormat(matches.length) +
+        " sales meet these conditions, but none have a usable campus distance.";
+    } else {
+      answer.textContent = "Median distance to " + campus + ": " + formatDays(medianDistance) +
+        " miles, based on " + numberFormat(matches.length) + " sales.";
+    }
+
+    const chart = startChart("q10-distance-chart");
+    const styles = chart.styles;
+    const trace = {
+      type: "bar",
+      orientation: "h",
+      x: medianDistance === null ? [] : [medianDistance],
+      y: medianDistance === null ? [] : [campus],
+      text: medianDistance === null ? [] : [formatDays(medianDistance) + " mi"],
+      textposition: "outside",
+      cliponaxis: false,
+      customdata: medianDistance === null ? [] : [matches.length],
+      marker: { color: styles.getPropertyValue("--accent").trim() },
+      hovertemplate: "%{y}<br>Median distance: %{text}<br>Sales: %{customdata:,}<extra></extra>"
+    };
+    const layout = {
+      autosize: true,
+      height: chart.element.clientHeight || 220,
+      margin: { l: 230, r: 80, t: 15, b: 55 },
+      paper_bgcolor: styles.getPropertyValue("--surface").trim(),
+      plot_bgcolor: styles.getPropertyValue("--surface").trim(),
+      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
+      xaxis: {
+        title: "Median straight-line distance to campus (miles)",
+        rangemode: "tozero",
+        gridcolor: styles.getPropertyValue("--chart-grid").trim()
+      },
+      yaxis: { automargin: true, gridcolor: styles.getPropertyValue("--chart-grid").trim() },
+      hoverlabel: {
+        bgcolor: styles.getPropertyValue("--surface").trim(),
+        bordercolor: styles.getPropertyValue("--chart-grid").trim(),
+        font: { color: styles.getPropertyValue("--text").trim() }
+      }
+    };
+    if (medianDistance === null) {
+      layout.annotations = [{
+        text: matches.length ? "No campus distances available." : "No matching sales to chart.",
+        showarrow: false,
+        x: 0.5,
+        y: 0.5,
+        xref: "paper",
+        yref: "paper",
+        font: { color: styles.getPropertyValue("--muted").trim() }
+      }];
+    }
+    return window.Plotly.react("q10-distance-chart", [trace], layout, { responsive: true, displaylogo: false });
+  }
+
+  function initialize(rows) {
+    allRows = rows.slice();
+    const data = window.HomeSales.data;
+    const citiesWithDates = new Set();
+    const years = new Set();
+    const campuses = new Set();
+    allRows.forEach(function (row) {
+      const year = data.getYear(row);
+      if (year !== null) {
+        citiesWithDates.add(cityName(row));
+        years.add(year);
+      }
+      if (row.university) campuses.add(row.university);
+    });
+    const q9Cities = Array.from(citiesWithDates).sort(function (a, b) { return a.localeCompare(b); });
+    const q9Years = Array.from(years).sort(function (a, b) { return a - b; });
+    addOptions(document.getElementById("q9-city"), q9Cities);
+    addOptions(document.getElementById("q9-year"), q9Years.map(function (year) { return String(year); }));
+    addOptions(document.getElementById("q10-campus"), Array.from(campuses).sort(function (a, b) {
+      return a.localeCompare(b);
+    }));
+    if (q9Cities.length) document.getElementById("q9-city").value = q9Cities[0];
+    const preferredYear = q9Years.includes(2025) ? 2025 : q9Years[q9Years.length - 1];
+    if (preferredYear !== undefined) document.getElementById("q9-year").value = String(preferredYear);
+
+    ["input"].forEach(function (eventName) {
+      bindInput("q7-bedrooms", eventName, renderQ7);
+      bindInput("q8-price-min", eventName, renderQ8);
+      bindInput("q8-price-max", eventName, renderQ8);
+      bindInput("q10-budget", eventName, renderQ10);
+      bindInput("q10-bedrooms", eventName, renderQ10);
+    });
+    ["q9-city", "q9-year", "q10-campus"].forEach(function (id) {
+      bindInput(id, "change", id.indexOf("q9-") === 0 ? renderQ9 : renderQ10);
+    });
+  }
+
+  window.HomeSales = window.HomeSales || {};
+  window.HomeSales.q7 = { initialize: initialize, render: renderQ7 };
+  window.HomeSales.q8 = { render: renderQ8 };
+  window.HomeSales.q9 = { render: renderQ9 };
+  window.HomeSales.q10 = { render: renderQ10 };
+})();
