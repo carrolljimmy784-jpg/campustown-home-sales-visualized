@@ -241,3 +241,9 @@ The user approved three separate local design-round commits and asked that no ch
 
 - **Agent produced:** Round 1 established DM Sans/Manrope typography, shared light/dark palette tokens, and page spacing (`4541653`). Round 2 finished chart titles, axes, number formats, winner highlights, theme-aware tooltips and map styling; it also made small-screen chart labels and plot areas legible (`2b26649`). Round 3 refined controls, replaced text arrows with directional SVG sort icons, and added a friendly empty-results message. The existing loading message and browser title were retained.
 - **Checked or changed:** Browser checks confirmed Q1–Q10 render without chart-status errors, Q1 prices display as whole dollars, the map and chart colors switch between light and dark themes, and a 306px chart container retains at least 121px of plot area across the compact horizontal charts. A filter above the dataset's maximum price displayed the zero-results message and clearing filters hid it again. Sort direction and icon state updated together; a keyboard-focused control showed a 3px visible outline, and controls remained readable in dark mode. During review, the initial mobile campus labels still left some plots only 2px wide, and a first sort-icon update used `asc`/`desc` values that did not match the CSS states; both issues were caught in browser checks and corrected. `git diff --check` passes.
+
+## 2026-12-15: Documenting the remaining deliverables
+
+- **Asked:** "in README can you update the \"What this site is for\" to include details about the rest of the deliverables?"
+- **Agent produced:** Expanded the README overview to describe the global filters and interactive features, Q7–Q10 controls and outputs, Insights, and the Data Notes section.
+- **Checked or changed:** Compared the wording with the site's implemented features and the README's existing Q1–Q6 scope summary. This documentation-only change does not require a build or test run.
