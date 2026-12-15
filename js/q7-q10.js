@@ -151,13 +151,25 @@
 
   function chartLayout(chart, title, xaxis, height) {
     const styles = chart.styles;
+    const compact = chart.element.clientWidth < 480;
     return {
       autosize: true,
       height: height,
-      margin: { l: 150, r: 90, t: 12, b: 55 },
+      margin: {
+        l: compact ? 105 : Math.min(190, Math.max(125, chart.element.clientWidth * 0.34)),
+        r: compact ? 75 : 100,
+        t: 48,
+        b: 65
+      },
+      title: {
+        text: title + " by city",
+        x: 0.03,
+        xanchor: "left",
+        font: { family: styles.getPropertyValue("--font-display").trim(), size: 15, color: styles.getPropertyValue("--text").trim() }
+      },
       paper_bgcolor: styles.getPropertyValue("--surface").trim(),
       plot_bgcolor: styles.getPropertyValue("--surface").trim(),
-      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
+      font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--muted").trim(), size: 12 },
       xaxis: Object.assign({
         title: title,
         rangemode: "tozero",
@@ -165,16 +177,18 @@
         zerolinecolor: styles.getPropertyValue("--chart-grid").trim()
       }, xaxis),
       yaxis: {
+        title: "City",
         automargin: true,
         categoryorder: "array",
         categoryarray: [],
+        tickfont: { size: compact ? 10 : 12 },
         gridcolor: styles.getPropertyValue("--chart-grid").trim(),
         zerolinecolor: styles.getPropertyValue("--chart-grid").trim()
       },
       hoverlabel: {
         bgcolor: styles.getPropertyValue("--surface").trim(),
         bordercolor: styles.getPropertyValue("--chart-grid").trim(),
-        font: { color: styles.getPropertyValue("--text").trim() }
+        font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--text").trim() }
       }
     };
   }
@@ -204,8 +218,8 @@
       marker: {
         color: visibleCities.map(function (city) {
           return winnerNames.has(city.name) ?
-            colors.getPropertyValue("--accent").trim() :
-            colors.getPropertyValue("--muted").trim();
+            colors.getPropertyValue("--chart-highlight").trim() :
+            colors.getPropertyValue("--chart-muted").trim();
         })
       },
       hovertemplate: "%{y}<br>" + metricTitle + ": %{customdata[1]}<br>" +
@@ -217,8 +231,6 @@
       axisOptions,
       Math.max(chart.element.clientHeight || 500, Math.max(visibleCities.length, 1) * 32)
     );
-    layout.margin.l = 150;
-    layout.margin.r = 105;
     layout.yaxis.categoryarray = visibleCities.map(function (city) { return city.name; });
     if (!visibleCities.length) {
       layout.annotations = [{
@@ -228,7 +240,7 @@
         y: 0.5,
         xref: "paper",
         yref: "paper",
-        font: { color: colors.getPropertyValue("--muted").trim() }
+        font: { family: colors.getPropertyValue("--font-body").trim(), color: colors.getPropertyValue("--muted").trim() }
       }];
     }
     return window.Plotly.react(chartId, [trace], layout, { responsive: true, displaylogo: false });
@@ -281,7 +293,7 @@
     }, function (city) { return city.lowest; });
     return renderCityChart(
       "q7-price-chart", cities, "medianPrice", formatCurrency, "Median sale price",
-      "Valid-price sales", "lowest", { tickprefix: "$", tickformat: "~s" }
+      "Valid-price sales", "lowest", { tickprefix: "$", tickformat: ",.0f" }
     );
   }
 
@@ -338,7 +350,7 @@
     }, function (city) { return city.shortest; });
     return renderCityChart(
       "q8-dom-chart", cities, "medianDays", formatDays, "Median days on market",
-      "Sales used", "shortest", { ticksuffix: " days" }
+      "Sales used", "shortest", { ticksuffix: " days", tickformat: ".1f" }
     );
   }
 
@@ -377,8 +389,8 @@
       marker: {
         color: counts.map(function (count) {
           return total > 0 && count === peak ?
-            styles.getPropertyValue("--accent").trim() :
-            styles.getPropertyValue("--muted").trim();
+            styles.getPropertyValue("--chart-highlight").trim() :
+            styles.getPropertyValue("--chart-muted").trim();
         })
       },
       hovertemplate: "%{x}<br>Sales: %{y:,}<extra></extra>"
@@ -386,16 +398,22 @@
     const layout = {
       autosize: true,
       height: chart.element.clientHeight || 360,
-      margin: { l: 55, r: 20, t: 15, b: 65 },
+      margin: { l: 65, r: 25, t: 48, b: 75 },
+      title: {
+        text: "Monthly sales for " + selectedCity + " (" + selectedYear + ")",
+        x: 0.03,
+        xanchor: "left",
+        font: { family: styles.getPropertyValue("--font-display").trim(), size: 15, color: styles.getPropertyValue("--text").trim() }
+      },
       paper_bgcolor: styles.getPropertyValue("--surface").trim(),
       plot_bgcolor: styles.getPropertyValue("--surface").trim(),
-      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
-      xaxis: { gridcolor: styles.getPropertyValue("--chart-grid").trim(), tickangle: -30 },
-      yaxis: { title: "Sales", rangemode: "tozero", dtick: 1, gridcolor: styles.getPropertyValue("--chart-grid").trim() },
+      font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--muted").trim(), size: 12 },
+      xaxis: { title: "Sale month", gridcolor: styles.getPropertyValue("--chart-grid").trim(), tickangle: -25 },
+      yaxis: { title: "Sales", rangemode: "tozero", nticks: 6, tickformat: ",d", gridcolor: styles.getPropertyValue("--chart-grid").trim() },
       hoverlabel: {
         bgcolor: styles.getPropertyValue("--surface").trim(),
         bordercolor: styles.getPropertyValue("--chart-grid").trim(),
-        font: { color: styles.getPropertyValue("--text").trim() }
+        font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--text").trim() }
       }
     };
     return window.Plotly.react("q9-month-chart", [trace], layout, { responsive: true, displaylogo: false });
@@ -435,35 +453,54 @@
 
     const chart = startChart("q10-distance-chart");
     const styles = chart.styles;
+    const chartWidth = chart.element.clientWidth;
+    const compact = chartWidth < 480;
+    const displayCampus = window.HomeSales.charts.campusChartLabel(campus, chartWidth);
     const trace = {
       type: "bar",
       orientation: "h",
       x: medianDistance === null ? [] : [medianDistance],
-      y: medianDistance === null ? [] : [campus],
+      y: medianDistance === null ? [] : [displayCampus],
       text: medianDistance === null ? [] : [formatDays(medianDistance) + " mi"],
       textposition: "outside",
       cliponaxis: false,
-      customdata: medianDistance === null ? [] : [matches.length],
-      marker: { color: styles.getPropertyValue("--accent").trim() },
-      hovertemplate: "%{y}<br>Median distance: %{text}<br>Sales: %{customdata:,}<extra></extra>"
+      customdata: medianDistance === null ? [] : [[campus, matches.length]],
+      marker: { color: styles.getPropertyValue("--chart-highlight").trim() },
+      hovertemplate: "%{customdata[0]}<br>Median distance: %{text}<br>Sales: %{customdata[1]:,}<extra></extra>"
     };
     const layout = {
       autosize: true,
       height: chart.element.clientHeight || 220,
-      margin: { l: 230, r: 80, t: 15, b: 55 },
+      margin: {
+        l: compact ? 110 : Math.min(230, Math.max(140, chartWidth * 0.34)),
+        r: compact ? 60 : 85,
+        t: 48,
+        b: 65
+      },
+      title: {
+        text: "Median campus distance at the selected budget",
+        x: 0.03,
+        xanchor: "left",
+        font: { family: styles.getPropertyValue("--font-display").trim(), size: 15, color: styles.getPropertyValue("--text").trim() }
+      },
       paper_bgcolor: styles.getPropertyValue("--surface").trim(),
       plot_bgcolor: styles.getPropertyValue("--surface").trim(),
-      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
+      font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--muted").trim(), size: 12 },
       xaxis: {
         title: "Median straight-line distance to campus (miles)",
         rangemode: "tozero",
         gridcolor: styles.getPropertyValue("--chart-grid").trim()
       },
-      yaxis: { automargin: true, gridcolor: styles.getPropertyValue("--chart-grid").trim() },
+      yaxis: {
+        title: "Campus area",
+        automargin: true,
+        tickfont: { size: compact ? 10 : 12 },
+        gridcolor: styles.getPropertyValue("--chart-grid").trim()
+      },
       hoverlabel: {
         bgcolor: styles.getPropertyValue("--surface").trim(),
         bordercolor: styles.getPropertyValue("--chart-grid").trim(),
-        font: { color: styles.getPropertyValue("--text").trim() }
+        font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--text").trim() }
       }
     };
     if (medianDistance === null) {
@@ -474,7 +511,7 @@
         y: 0.5,
         xref: "paper",
         yref: "paper",
-        font: { color: styles.getPropertyValue("--muted").trim() }
+        font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--muted").trim() }
       }];
     }
     return window.Plotly.react("q10-distance-chart", [trace], layout, { responsive: true, displaylogo: false });

@@ -98,33 +98,59 @@
     if (!window.Plotly) throw new Error("Plotly did not load, so the Q6 campus-area chart cannot be displayed.");
     const styles = getComputedStyle(document.documentElement);
     const chartCampuses = campuses.slice().reverse();
-    const chartWidth = document.getElementById("q6-tax-chart").clientWidth;
+    const chart = document.getElementById("q6-tax-chart");
+    const chartWidth = chart.clientWidth;
+    const campusLabels = chartCampuses.map(function (campus) {
+      return window.HomeSales.charts.campusChartLabel(campus.name, chartWidth);
+    });
     await window.Plotly.react("q6-tax-chart", [{
       type: "bar",
       orientation: "h",
       x: chartCampuses.map(function (campus) { return campus.rate * 100; }),
-      y: chartCampuses.map(function (campus) { return campus.name; }),
+      y: campusLabels,
       text: chartCampuses.map(function (campus) { return formatPercent(campus.rate); }),
       textposition: "outside",
       cliponaxis: false,
+      customdata: chartCampuses.map(function (campus) { return campus.name; }),
       marker: {
         color: chartCampuses.map(function (campus) {
-          if (campus.highest) return styles.getPropertyValue("--accent").trim();
-          if (campus.lowest) return styles.getPropertyValue("--warning-text").trim();
-          return styles.getPropertyValue("--muted").trim();
+          if (campus.highest) return styles.getPropertyValue("--chart-highlight").trim();
+          if (campus.lowest) return styles.getPropertyValue("--chart-warning").trim();
+          return styles.getPropertyValue("--chart-muted").trim();
         })
       },
-      hovertemplate: "%{y}<br>Tax burden: %{text}<extra></extra>"
+      hovertemplate: "%{customdata}<br>Tax burden: %{text}<extra></extra>"
     }], {
       autosize: true,
       height: 500,
-      margin: { l: Math.min(270, Math.max(150, chartWidth * 0.42)), r: 75, t: 15, b: 55 },
+      margin: {
+        l: chartWidth < 480 ? 110 : Math.min(270, Math.max(150, chartWidth * 0.42)),
+        r: chartWidth < 480 ? 70 : 75,
+        t: 48,
+        b: 65
+      },
+      title: {
+        text: "Annual property-tax burden by campus area",
+        x: 0.03,
+        xanchor: "left",
+        font: { family: styles.getPropertyValue("--font-display").trim(), size: 15, color: styles.getPropertyValue("--text").trim() }
+      },
       paper_bgcolor: styles.getPropertyValue("--surface").trim(),
       plot_bgcolor: styles.getPropertyValue("--surface").trim(),
-      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
-      xaxis: { title: "Annual tax as percent of qualifying sale prices", ticksuffix: "%", rangemode: "tozero", gridcolor: styles.getPropertyValue("--chart-grid").trim() },
-      yaxis: { automargin: true, categoryorder: "array", categoryarray: chartCampuses.map(function (campus) { return campus.name; }) },
-      hoverlabel: { bgcolor: styles.getPropertyValue("--surface").trim(), bordercolor: styles.getPropertyValue("--chart-grid").trim() }
+      font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--muted").trim(), size: 12 },
+      xaxis: { title: "Annual tax as percent of qualifying sale prices", ticksuffix: "%", tickformat: ".2f", rangemode: "tozero", gridcolor: styles.getPropertyValue("--chart-grid").trim() },
+      yaxis: {
+        title: "Campus area",
+        automargin: true,
+        categoryorder: "array",
+        categoryarray: campusLabels,
+        tickfont: { size: chartWidth < 480 ? 10 : 12 }
+      },
+      hoverlabel: {
+        bgcolor: styles.getPropertyValue("--surface").trim(),
+        bordercolor: styles.getPropertyValue("--chart-grid").trim(),
+        font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--text").trim() }
+      }
     }, { responsive: true, displaylogo: false });
   }
 

@@ -5,7 +5,7 @@
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "USD",
-      maximumFractionDigits: 2
+      maximumFractionDigits: 0
     }).format(value);
   }
 
@@ -69,10 +69,11 @@
     if (!window.Plotly) throw new Error("Plotly did not load, so the Q1 city chart cannot be displayed.");
 
     const colors = getComputedStyle(document.documentElement);
-    const accent = colors.getPropertyValue("--accent").trim();
-    const otherColor = colors.getPropertyValue("--muted").trim();
+    const accent = colors.getPropertyValue("--chart-highlight").trim();
+    const otherColor = colors.getPropertyValue("--chart-muted").trim();
     const winningCities = new Set(summary.winners.map(function (winner) { return winner.cityState; }));
     const chart = document.getElementById("q1-city-chart");
+    const compact = chart.clientWidth < 480;
     const highestMedian = summary.cities[summary.cities.length - 1].medianPrice;
     const trace = {
       type: "bar",
@@ -93,30 +94,38 @@
     const layout = {
       autosize: true,
       height: Math.max(chart.clientHeight || 600, summary.cities.length * 32),
-      margin: { l: 150, r: 120, t: 12, b: 55 },
+      margin: { l: compact ? 100 : 155, r: compact ? 75 : 135, t: 48, b: 65 },
+      title: {
+        text: "Median valid sale price by city",
+        x: 0.03,
+        xanchor: "left",
+        font: { family: colors.getPropertyValue("--font-display").trim(), size: 15, color: colors.getPropertyValue("--text").trim() }
+      },
       paper_bgcolor: colors.getPropertyValue("--surface").trim(),
       plot_bgcolor: colors.getPropertyValue("--surface").trim(),
-      font: { family: "Inter, system-ui, sans-serif", color: colors.getPropertyValue("--muted").trim(), size: 11 },
+      font: { family: colors.getPropertyValue("--font-body").trim(), color: colors.getPropertyValue("--muted").trim(), size: 12 },
       xaxis: {
         title: "Median sale price",
         range: [0, highestMedian * 1.15],
         tickprefix: "$",
-        tickformat: "~s",
+        tickformat: ",.0f",
         rangemode: "tozero",
         gridcolor: colors.getPropertyValue("--chart-grid").trim(),
         zerolinecolor: colors.getPropertyValue("--chart-grid").trim()
       },
       yaxis: {
+        title: "City",
         automargin: true,
         categoryorder: "array",
         categoryarray: summary.cities.map(function (city) { return city.cityState; }),
+        tickfont: { size: compact ? 10 : 12 },
         gridcolor: colors.getPropertyValue("--chart-grid").trim(),
         zerolinecolor: colors.getPropertyValue("--chart-grid").trim()
       },
       hoverlabel: {
         bgcolor: colors.getPropertyValue("--surface").trim(),
         bordercolor: colors.getPropertyValue("--chart-grid").trim(),
-        font: { color: colors.getPropertyValue("--text").trim() }
+        font: { family: colors.getPropertyValue("--font-body").trim(), color: colors.getPropertyValue("--text").trim() }
       }
     };
 

@@ -94,8 +94,8 @@
 
     if (!window.Plotly) throw new Error("Plotly did not load, so the Q3 city-rank chart cannot be displayed.");
     const styles = getComputedStyle(document.documentElement);
-    const changedColor = styles.getPropertyValue("--accent").trim();
-    const sameColor = styles.getPropertyValue("--muted").trim();
+    const changedColor = styles.getPropertyValue("--chart-highlight").trim();
+    const sameColor = styles.getPropertyValue("--chart-muted").trim();
     const traces = cities.map(function (city) {
       return {
         type: "scatter",
@@ -112,11 +112,17 @@
     await window.Plotly.react("q3-rank-chart", traces, {
       autosize: true,
       height: 560,
-      margin: { l: 75, r: 25, t: 20, b: 65 },
+      margin: { l: 78, r: 25, t: 48, b: 65 },
+      title: {
+        text: "City mean-price ranks across price scopes",
+        x: 0.03,
+        xanchor: "left",
+        font: { family: styles.getPropertyValue("--font-display").trim(), size: 15, color: styles.getPropertyValue("--text").trim() }
+      },
       paper_bgcolor: styles.getPropertyValue("--surface").trim(),
       plot_bgcolor: styles.getPropertyValue("--surface").trim(),
-      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
-      xaxis: { type: "category", gridcolor: styles.getPropertyValue("--chart-grid").trim() },
+      font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--muted").trim(), size: 12 },
+      xaxis: { type: "category", title: "Price scope", gridcolor: styles.getPropertyValue("--chart-grid").trim() },
       yaxis: {
         title: "Mean price rank (1 = highest)",
         autorange: "reversed",
@@ -126,7 +132,12 @@
         gridcolor: styles.getPropertyValue("--chart-grid").trim()
       },
       showlegend: false,
-      hovermode: "closest"
+      hovermode: "closest",
+      hoverlabel: {
+        bgcolor: styles.getPropertyValue("--surface").trim(),
+        bordercolor: styles.getPropertyValue("--chart-grid").trim(),
+        font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--text").trim() }
+      }
     }, { responsive: true, displaylogo: false });
   }
 

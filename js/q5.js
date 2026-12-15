@@ -79,40 +79,61 @@
     if (!window.Plotly) throw new Error("Plotly did not load, so the Q5 campus-area chart cannot be displayed.");
     const styles = getComputedStyle(document.documentElement);
     const chartCampuses = campuses.slice().reverse();
-    const chartWidth = document.getElementById("q5-dom-chart").clientWidth;
+    const chart = document.getElementById("q5-dom-chart");
+    const chartWidth = chart.clientWidth;
     const traces = chartCampuses.map(function (campus) {
-      const color = campus.slowest ? styles.getPropertyValue("--accent").trim() :
-        (campus.fastest ? styles.getPropertyValue("--warning-text").trim() :
-          styles.getPropertyValue("--muted").trim());
+      const color = campus.slowest ? styles.getPropertyValue("--chart-highlight").trim() :
+        (campus.fastest ? styles.getPropertyValue("--chart-warning").trim() :
+          styles.getPropertyValue("--chart-muted").trim());
+      const label = window.HomeSales.charts.campusChartLabel(campus.name, chartWidth);
       return {
         type: "box",
         orientation: "h",
-        name: campus.name,
+        name: label,
         x: campus.days,
-        y: campus.days.map(function () { return campus.name; }),
+        y: campus.days.map(function () { return label; }),
         boxpoints: "outliers",
         marker: { color: color, opacity: 0.65 },
         line: { color: color },
         fillcolor: color,
         opacity: 0.7,
-        hovertemplate: "%{y}<br>Median: %{median:.1f} days<br>Middle 50%: %{q1:.1f}–%{q3:.1f} days<extra></extra>"
+        hovertemplate: campus.name + "<br>Median: %{median:.1f} days<br>Middle 50%: %{q1:.1f}–%{q3:.1f} days<br>Sales: %{n:,}<extra></extra>"
       };
     });
     await window.Plotly.react("q5-dom-chart", traces, {
       autosize: true,
       height: 500,
-      margin: { l: Math.min(270, Math.max(150, chartWidth * 0.42)), r: 30, t: 15, b: 55 },
+      margin: {
+        l: chartWidth < 480 ? 110 : Math.min(270, Math.max(150, chartWidth * 0.42)),
+        r: 30,
+        t: 48,
+        b: 65
+      },
+      title: {
+        text: "Days-on-market distribution by campus area",
+        x: 0.03,
+        xanchor: "left",
+        font: { family: styles.getPropertyValue("--font-display").trim(), size: 15, color: styles.getPropertyValue("--text").trim() }
+      },
       paper_bgcolor: styles.getPropertyValue("--surface").trim(),
       plot_bgcolor: styles.getPropertyValue("--surface").trim(),
-      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
+      font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--muted").trim(), size: 12 },
       xaxis: { title: "Days on market", rangemode: "tozero", gridcolor: styles.getPropertyValue("--chart-grid").trim() },
       yaxis: {
+        title: "Campus area",
         automargin: true,
         categoryorder: "array",
-        categoryarray: chartCampuses.map(function (campus) { return campus.name; })
+        categoryarray: chartCampuses.map(function (campus) {
+          return window.HomeSales.charts.campusChartLabel(campus.name, chartWidth);
+        }),
+        tickfont: { size: chartWidth < 480 ? 10 : 12 }
       },
       showlegend: false,
-      hoverlabel: { bgcolor: styles.getPropertyValue("--surface").trim(), bordercolor: styles.getPropertyValue("--chart-grid").trim() }
+      hoverlabel: {
+        bgcolor: styles.getPropertyValue("--surface").trim(),
+        bordercolor: styles.getPropertyValue("--chart-grid").trim(),
+        font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--text").trim() }
+      }
     }, { responsive: true, displaylogo: false });
   }
 

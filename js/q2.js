@@ -124,6 +124,8 @@
     if (!window.Plotly) throw new Error("Plotly did not load, so the Q2 city chart cannot be displayed.");
 
     const styles = getComputedStyle(document.documentElement);
+    const chart = document.getElementById("q2-gap-chart");
+    const compact = chart.clientWidth < 480;
     const chartCities = summary.cities.slice().sort(function (a, b) {
       return a.gap - b.gap || a.cityState.localeCompare(b.cityState);
     });
@@ -139,35 +141,44 @@
         color: chartCities.map(function (city) {
           return summary.winners.some(function (winningCity) {
             return winningCity.cityState === city.cityState;
-          }) ? styles.getPropertyValue("--accent").trim() : styles.getPropertyValue("--muted").trim();
+          }) ? styles.getPropertyValue("--chart-highlight").trim() : styles.getPropertyValue("--chart-muted").trim();
         })
       },
       hovertemplate: "%{y}<br>Mean-minus-median gap: %{text}<extra></extra>"
     };
     const layout = {
       autosize: true,
-      height: Math.max(document.getElementById("q2-gap-chart").clientHeight || 600, chartCities.length * 32),
-      margin: { l: 150, r: 90, t: 12, b: 55 },
+      height: Math.max(chart.clientHeight || 600, chartCities.length * 32),
+      margin: { l: compact ? 100 : 150, r: compact ? 70 : 95, t: 48, b: 65 },
+      title: {
+        text: "Mean-minus-median price gap by city",
+        x: 0.03,
+        xanchor: "left",
+        font: { family: styles.getPropertyValue("--font-display").trim(), size: 15, color: styles.getPropertyValue("--text").trim() }
+      },
       paper_bgcolor: styles.getPropertyValue("--surface").trim(),
       plot_bgcolor: styles.getPropertyValue("--surface").trim(),
-      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
+      font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--muted").trim(), size: 12 },
       xaxis: {
         title: "Gap as percent of median",
         ticksuffix: "%",
+        tickformat: ".1f",
         range: [0, Math.max.apply(null, chartCities.map(function (city) { return city.gap * 100; })) * 1.18],
         rangemode: "tozero",
         gridcolor: styles.getPropertyValue("--chart-grid").trim(),
         zerolinecolor: styles.getPropertyValue("--chart-grid").trim()
       },
       yaxis: {
+        title: "City",
         automargin: true,
         categoryorder: "array",
-        categoryarray: chartCities.map(function (city) { return city.cityState; })
+        categoryarray: chartCities.map(function (city) { return city.cityState; }),
+        tickfont: { size: compact ? 10 : 12 }
       },
       hoverlabel: {
         bgcolor: styles.getPropertyValue("--surface").trim(),
         bordercolor: styles.getPropertyValue("--chart-grid").trim(),
-        font: { color: styles.getPropertyValue("--text").trim() }
+        font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--text").trim() }
       }
     };
 

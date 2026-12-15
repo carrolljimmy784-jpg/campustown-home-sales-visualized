@@ -45,7 +45,7 @@
       lat: inRange.map(function (point) { return point.latitude; }),
       lon: inRange.map(function (point) { return point.longitude; }),
       customdata: inRange.map(function (point) { return [point.city, point.university, point.date, point.address, point.price]; }),
-      marker: { size: 7, color: "#168c7a", opacity: 0.68 },
+      marker: { size: 7, color: getComputedStyle(document.documentElement).getPropertyValue("--map-price-valid").trim(), opacity: 0.72 },
       hovertemplate: "%{customdata[3]}<br>%{customdata[0]}<br>%{customdata[1]}<br>%{customdata[2]}<br>$%{customdata[4]:,.0f}<extra></extra>"
     };
     const flaggedTrace = {
@@ -55,12 +55,13 @@
       lat: flagged.map(function (point) { return point.latitude; }),
       lon: flagged.map(function (point) { return point.longitude; }),
       customdata: flagged.map(function (point) { return [point.city, point.university, point.date, point.address, point.price]; }),
-      marker: { size: 9, color: "#d18a3d", opacity: 0.88, symbol: "circle" },
+      marker: { size: 9, color: getComputedStyle(document.documentElement).getPropertyValue("--map-price-outlier").trim(), opacity: 0.9, symbol: "circle" },
       hovertemplate: "%{customdata[3]}<br>%{customdata[0]}<br>%{customdata[1]}<br>%{customdata[2]}<br>Flagged price: $%{customdata[4]:,.0f}<extra></extra>"
     };
     const styles = getComputedStyle(document.documentElement);
     const text = styles.getPropertyValue("--text").trim();
     const surface = styles.getPropertyValue("--surface").trim();
+    const font = styles.getPropertyValue("--font-body").trim();
     const cityTrace = {
       type: "scattermapbox",
       mode: "markers",
@@ -70,7 +71,7 @@
       customdata: cityCenters.map(function (city) { return [city.city, city.cityState, city.sales]; }),
       marker: {
         size: 15,
-        color: styles.getPropertyValue("--accent").trim(),
+        color: styles.getPropertyValue("--chart-highlight").trim(),
         opacity: 1,
         symbol: "circle"
       },
@@ -81,8 +82,16 @@
       height: document.getElementById("sales-map").clientHeight || 480,
       margin: { l: 0, r: 0, t: 0, b: 0 },
       paper_bgcolor: surface,
-      font: { color: text, family: "Inter, system-ui, sans-serif" },
-      mapbox: { style: "open-street-map", fitbounds: "locations" },
+      font: { color: text, family: font },
+      hoverlabel: {
+        bgcolor: surface,
+        bordercolor: styles.getPropertyValue("--chart-grid").trim(),
+        font: { color: text, family: font }
+      },
+      mapbox: {
+        style: document.documentElement.dataset.theme === "dark" ? "carto-darkmatter" : "open-street-map",
+        fitbounds: "locations"
+      },
       showlegend: false
     };
     return window.Plotly.react("sales-map", [validTrace, flaggedTrace, cityTrace], layout, {

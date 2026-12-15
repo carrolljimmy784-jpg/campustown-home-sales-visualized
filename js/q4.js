@@ -100,31 +100,59 @@
     if (!window.Plotly) throw new Error("Plotly did not load, so the Q4 campus-area chart cannot be displayed.");
     const styles = getComputedStyle(document.documentElement);
     const chartCampuses = comparable.slice().reverse();
-    const chartWidth = document.getElementById("q4-change-chart").clientWidth;
+    const chart = document.getElementById("q4-change-chart");
+    const chartWidth = chart.clientWidth;
+    const campusLabels = chartCampuses.map(function (campus) {
+      return window.HomeSales.charts.campusChartLabel(campus.name, chartWidth);
+    });
     await window.Plotly.react("q4-change-chart", [{
       type: "bar",
       orientation: "h",
       x: chartCampuses.map(function (campus) { return campus.change * 100; }),
-      y: chartCampuses.map(function (campus) { return campus.name; }),
+      y: campusLabels,
       text: chartCampuses.map(function (campus) { return formatPercent(campus.change); }),
       textposition: "outside",
       cliponaxis: false,
+      customdata: chartCampuses.map(function (campus) { return campus.name; }),
       marker: {
         color: chartCampuses.map(function (campus) {
-          return campus.change < 0 ? styles.getPropertyValue("--warning-text").trim() : styles.getPropertyValue("--accent").trim();
+          if (campus.change < 0) return styles.getPropertyValue("--chart-warning").trim();
+          if (largestChange > 0 && campus.change === largestChange) return styles.getPropertyValue("--chart-highlight").trim();
+          return styles.getPropertyValue("--chart-muted").trim();
         })
       },
-      hovertemplate: "%{y}<br>Median-price change: %{text}<extra></extra>"
+      hovertemplate: "%{customdata}<br>Median-price change: %{text}<extra></extra>"
     }], {
       autosize: true,
       height: 500,
-      margin: { l: Math.min(270, Math.max(150, chartWidth * 0.42)), r: 85, t: 15, b: 55 },
+      margin: {
+        l: chartWidth < 480 ? 110 : Math.min(270, Math.max(150, chartWidth * 0.42)),
+        r: chartWidth < 480 ? 70 : 100,
+        t: 48,
+        b: 65
+      },
+      title: {
+        text: "Median sale-price change, 2024 to 2025",
+        x: 0.03,
+        xanchor: "left",
+        font: { family: styles.getPropertyValue("--font-display").trim(), size: 15, color: styles.getPropertyValue("--text").trim() }
+      },
       paper_bgcolor: styles.getPropertyValue("--surface").trim(),
       plot_bgcolor: styles.getPropertyValue("--surface").trim(),
-      font: { family: "Inter, system-ui, sans-serif", color: styles.getPropertyValue("--muted").trim(), size: 11 },
-      xaxis: { title: "Change in median sale price", ticksuffix: "%", zeroline: true, gridcolor: styles.getPropertyValue("--chart-grid").trim() },
-      yaxis: { automargin: true, categoryorder: "array", categoryarray: chartCampuses.map(function (campus) { return campus.name; }) },
-      hoverlabel: { bgcolor: styles.getPropertyValue("--surface").trim(), bordercolor: styles.getPropertyValue("--chart-grid").trim() }
+      font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--muted").trim(), size: 12 },
+      xaxis: { title: "Change in median sale price", ticksuffix: "%", tickformat: ".1f", zeroline: true, gridcolor: styles.getPropertyValue("--chart-grid").trim() },
+      yaxis: {
+        title: "Campus area",
+        automargin: true,
+        categoryorder: "array",
+        categoryarray: campusLabels,
+        tickfont: { size: chartWidth < 480 ? 10 : 12 }
+      },
+      hoverlabel: {
+        bgcolor: styles.getPropertyValue("--surface").trim(),
+        bordercolor: styles.getPropertyValue("--chart-grid").trim(),
+        font: { family: styles.getPropertyValue("--font-body").trim(), color: styles.getPropertyValue("--text").trim() }
+      }
     }, { responsive: true, displaylogo: false });
   }
 
