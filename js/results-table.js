@@ -86,7 +86,9 @@
           const heading = item.closest("th");
           const active = item.dataset.sort === sortKey;
           heading.setAttribute("aria-sort", active ? (sortDirection === "asc" ? "ascending" : "descending") : "none");
-          item.querySelector("span").textContent = active ? (sortDirection === "asc" ? "▲" : "▼") : "↕";
+          item.querySelector(".sort-icon").dataset.direction = active
+            ? (sortDirection === "asc" ? "ascending" : "descending")
+            : "none";
         });
         renderBody();
         window.HomeSales.responsiveTables.update();

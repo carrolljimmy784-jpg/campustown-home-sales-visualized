@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=design-round-2-complete">
+  <link rel="stylesheet" href="css/styles.css?v=design-round-3-final">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" defer></script>
   <script src="js/data.js" defer></script>
@@ -26,11 +26,11 @@
   <script src="js/q7-q10.js?v=design-round-2-complete" defer></script>
   <script src="js/insights.js" defer></script>
   <script src="js/comparison.js" defer></script>
-  <script src="js/results-table.js" defer></script>
+  <script src="js/results-table.js?v=design-round-3-final" defer></script>
   <script src="js/responsive-tables.js" defer></script>
   <script src="js/map.js?v=design-round-2-complete" defer></script>
   <script src="js/theme.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/main.js?v=design-round-3-final" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -471,6 +471,9 @@
         </div>
         <p id="result-summary" class="result-summary">Loading records…</p>
       </div>
+      <p id="empty-results" class="empty-state" role="status" aria-live="polite" hidden>
+        No sales match these filters. Try broadening your selections or clear the filters.
+      </p>
       <div class="kpi-grid">
         <article class="kpi-card">
           <span class="kpi-label">Sales matching filters</span>
@@ -539,11 +542,11 @@
           <table class="question-table sortable-table">
             <thead>
               <tr>
-                <th scope="col" aria-sort="ascending"><button class="sort-button" type="button" data-sort="city">City <span aria-hidden="true">▲</span></button></th>
-                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="sales">Sales <span aria-hidden="true">↕</span></button></th>
-                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="validSales">Valid-price sales <span aria-hidden="true">↕</span></button></th>
-                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="medianPrice">Median sale price <span aria-hidden="true">↕</span></button></th>
-                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="medianDays">Median days on market <span aria-hidden="true">↕</span></button></th>
+                <th scope="col" aria-sort="ascending"><button class="sort-button" type="button" data-sort="city">City <svg class="sort-icon" data-direction="ascending" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="sort-icon-up" d="m4 10 4-4 4 4"></path><path class="sort-icon-down" d="m4 6 4 4 4-4"></path></svg></button></th>
+                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="sales">Sales <svg class="sort-icon" data-direction="none" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="sort-icon-up" d="m4 10 4-4 4 4"></path><path class="sort-icon-down" d="m4 6 4 4 4-4"></path></svg></button></th>
+                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="validSales">Valid-price sales <svg class="sort-icon" data-direction="none" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="sort-icon-up" d="m4 10 4-4 4 4"></path><path class="sort-icon-down" d="m4 6 4 4 4-4"></path></svg></button></th>
+                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="medianPrice">Median sale price <svg class="sort-icon" data-direction="none" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="sort-icon-up" d="m4 10 4-4 4 4"></path><path class="sort-icon-down" d="m4 6 4 4 4-4"></path></svg></button></th>
+                <th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="medianDays">Median days on market <svg class="sort-icon" data-direction="none" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="sort-icon-up" d="m4 10 4-4 4 4"></path><path class="sort-icon-down" d="m4 6 4 4 4-4"></path></svg></button></th>
               </tr>
             </thead>
             <tbody id="results-city-table"></tbody>

@@ -138,6 +138,7 @@
     document.getElementById("median-pps").textContent = summary.medianPricePerSqft === null ? "—" : money(summary.medianPricePerSqft) + "/sq ft";
     document.getElementById("pps-count").textContent = new Intl.NumberFormat("en-US").format(summary.pricePerSqftCount) + " sales with usable area";
     document.getElementById("result-summary").textContent = new Intl.NumberFormat("en-US").format(summary.sales) + " matching sales";
+    document.getElementById("empty-results").hidden = summary.sales !== 0;
     return summary;
   }
 

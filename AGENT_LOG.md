@@ -221,3 +221,23 @@ I agree with your review, no begin with making the necessary changes so that you
 
 - **Agent produced:** Completed the filter/state integration, city-center map filtering, distance slider and number input synchronization, Any/Yes/No/Unknown feature filters, URL persistence, side-by-side comparison, sortable city table, and mobile table cards. Changed Q5 to a box plot, giving Q1–Q10 bar, slope, and box-plot chart types. Clarified price scope and missing-value handling in the methodology section.
 - **Checked or changed:** Browser checks confirmed city-map selection filters to Champaign, the comparison shows two valid-price summaries, sort order changes and updates `aria-sort`, basement/fireplace known and unknown counts partition all 35,442 rows, distance values synchronize both ways, and URL settings restore on reload. Q7–Q10 update at chosen inputs with clear chart statuses. At 320, 375, 768, and 1,280 pixel viewports, document width equals client width; Q5's chart background switches with the light/dark theme. The preview initially served a cached pre-change Q5 script, so a cache-busting query was added and the refreshed page verified 11 box-plot traces. `git diff --check` passes.
+
+## 2026-12-15: Finishing the visual design in three rounds
+
+- **Asked:**
+
+```text
+The deliverables look good. The next course of action should be all design choices. I want the site to look like a finished product. Heres a few things to consider changing:
+1. Font and font size- the font should enhance the site and make it easy to tell what is headings/bodys (any font change should be free/public)
+2. Color Palette- Choose a small, defined set of colors and use it consistently across charts, the map, and controls. Any palette is fine. When a question's answer is one city or a few (for example Q1, Q7, or Q8), highlight those cities in an accent color so the answer stands out, and keep the rest in a quieter color.
+1. **Layout and spacing.** Consistent spacing, aligned elements, and clearly separated sections. Nothing feels cramped or scattered.
+2. **Controls and interactive details.** Controls are styled to match the site rather than left as plain browser defaults. Sortable column headers use proper icons and show which column is sorted and in which direction, rather than text arrow characters. Buttons and controls respond on hover and show where keyboard focus is.
+3. **Chart finish.** Every chart has a title and axis labels, numbers are formatted (for example $410,000 and 7.6%, not 410000 and 0.0755), labels do not overlap or get cut off, tooltips match the site's style, and charts follow the theme in dark mode.
+4. **Finishing touches.** A loading message while the data loads, a friendly message when filters match no sales, a real page title in the browser tab, consistent wording and capitalization, and no leftover template or placeholder text.
+5. **Design rounds.** Improve the design over at least three rounds after your first working version. Make each round its own commit or pull request with a short description of what changed, so graders can follow the rounds in your commit history.
+```
+
+The user approved three separate local design-round commits and asked that no changes be pushed or opened as a pull request.
+
+- **Agent produced:** Round 1 established DM Sans/Manrope typography, shared light/dark palette tokens, and page spacing (`4541653`). Round 2 finished chart titles, axes, number formats, winner highlights, theme-aware tooltips and map styling; it also made small-screen chart labels and plot areas legible (`2b26649`). Round 3 refined controls, replaced text arrows with directional SVG sort icons, and added a friendly empty-results message. The existing loading message and browser title were retained.
+- **Checked or changed:** Browser checks confirmed Q1–Q10 render without chart-status errors, Q1 prices display as whole dollars, the map and chart colors switch between light and dark themes, and a 306px chart container retains at least 121px of plot area across the compact horizontal charts. A filter above the dataset's maximum price displayed the zero-results message and clearing filters hid it again. Sort direction and icon state updated together; a keyboard-focused control showed a 3px visible outline, and controls remained readable in dark mode. During review, the initial mobile campus labels still left some plots only 2px wide, and a first sort-icon update used `asc`/`desc` values that did not match the CSS states; both issues were caught in browser checks and corrected. `git diff --check` passes.
