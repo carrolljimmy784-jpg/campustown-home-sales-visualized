@@ -1,6 +1,7 @@
 # CampusTown Home Sales Explorer
 
 ## What this site is for
+This site was created using GitHub-Copilot Fusion-GPT-6 Luna.
 
 An interactive dashboard for exploring completed home sales in 18 U.S. cities and towns. Global filters cover campus area, city, year and sale dates, bedrooms, price, campus distance, and reported home features. Median-price and sales summaries update with the filters. Visitors can share a filtered URL, explore sale locations on a clickable map, compare two cities or campus areas, and sort the city results table. Distance bounds can be adjusted with synchronized sliders and number inputs; blank garage, basement, or fireplace values are treated as unknown. Light and dark themes are available.
 
